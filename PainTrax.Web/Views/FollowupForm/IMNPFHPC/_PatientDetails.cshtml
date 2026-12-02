@@ -229,7 +229,7 @@
         let patientIntakeId = $(this).data("intakeid");
         let providerId= $(this).data("providerid");
         let accidentType= $(this).data("accidenttype");
-        debugger
+        
         $("#PatientName").val(patientName);
         $("#PatientIEId").val(patientIEId);
         $("#PatientId").val(patientId);
@@ -267,7 +267,7 @@
             url: url,
             type: 'GET',
             success: function (res) {
-                debugger
+                
                 selected=[];
                 $('#bodyPartLinks').text('');
 

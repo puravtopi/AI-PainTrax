@@ -450,6 +450,7 @@ namespace PainTrax.Web.Controllers
                     pmh = "", psh = "", med = "", allergy = "";
                 //var defaultPage1 = _defaultSettingService.GetOnePage1(cmpid.Value);
                 if (HttpContext.Session.GetString(SessionKeys.SessionCmpClientId).ToLower() == "bhfpc" ||
+                    HttpContext.Session.GetString(SessionKeys.SessionCmpClientId).ToLower() == "imnpfhpc" ||
                     HttpContext.Session.GetString(SessionKeys.SessionCmpClientId).ToLower() == "ipmc")
                 {
                     peContent = reportHelper.GetPE(model, path);

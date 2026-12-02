@@ -822,7 +822,7 @@
                 var output = applyTemplate(template, values);
                 $("#previewText").html(output);
 
-                processTemplate(values)
+                //processTemplate(values)
             }
             function toggleParagraph() {
 
@@ -839,7 +839,7 @@
             });
 
             function processTemplate(data) {
-                ;
+                
                 let html = $('#previewText').html();
 
                 // Replace placeholders
@@ -1057,6 +1057,8 @@
             var url = '@Url.Action("SaveForm", "FollowupForm")';
             var indexurl = '@Url.Action("Index", "Visit")';
 
+
+            debugger
             // Convert form data to JSON
             var data = JSON.stringify(formData);
 
@@ -1339,7 +1341,8 @@
             }
 
             function bindForm(val) {
-                 var data;
+                
+                var data;
 
                 // Check if val is a string before trying to decode/parse
                 if (typeof val === "string") {
@@ -1350,11 +1353,11 @@
                     data = val;
                 }
 
-                 // debugger
+                 // 
                  // var decode= decodeHtml(val);
                  // var data = safeParse(decode);
 
-                $('#patientForm').find('input, select, textarea').each(function () {
+                   $('#patientForm').find('input, select, textarea').each(function () {
 
                     var key = $(this).attr('name') || $(this).attr('id');
                     if (!key || data[key] === undefined || data[key] === null) return;
@@ -1396,10 +1399,10 @@
 
                    $("#hdId").val('@ViewBag.Id');
                    // $("#hdIEId").val('@ViewBag.IEId');
-                   //$("#PatientIEId").val('@ViewBag.IEId');
+                   // $("#PatientIEId").val('@ViewBag.IEId');
                    // $("#hdFUId").val('@ViewBag.FUId');
                    // $("#PatientFuId").val('@ViewBag.FUId');
-              // $("#PatientId").val('@ViewBag.PatientId');
+                   // $("#PatientId").val('@ViewBag.PatientId');
 
 
                 setTimeout(function () {
@@ -1424,7 +1427,7 @@
                       //alert($("#ProviderId").val());
                       $("#providerid").val($("#ProviderId").val());
                       $('#pdfLoader').hide();
-                   // updatePreview();
+                      updatePreview();
                 }, 1000);
             }
 
