@@ -2344,20 +2344,20 @@ namespace PainTrax.Web.Services.Report
                                            .Replace("#ExternalRotationROM", model.RHipERotationROM)
                                             .Replace("#side", "RIGHT");
                     break;
-                case "left wrist":
+                case "right wrist":
                     htmlString = htmlString.Replace("#FlexionROM", model.RWristFlexionROM)
                                            .Replace("#UlnarDeviationROM", model.RWristUDROM)
                                            .Replace("#ExtensionROM", model.RWristExtensionROM)
                                            .Replace("#RadialDeviationROM", model.RWristRDROM)
-                                           .Replace("#side", "LEFT");
+                                           .Replace("#side", "RIGHT");
 
                     break;
-                case "right wrist":
+                case "left wrist":
                     htmlString = htmlString.Replace("#FlexionROM", model.LWristFlexionROM)
                                            .Replace("#UlnarDeviationROM", model.LWristUDROM)
                                            .Replace("#ExtensionROM", model.LWristExtensionROM)
                                            .Replace("#RadialDeviationROM", model.LWristRDROM)
-                                             .Replace("#side", "RIGHT");
+                                             .Replace("#side", "LEFT");
                     break;
                 default:
                     rom = "No ROM data available for this body part.";
@@ -3150,7 +3150,7 @@ namespace PainTrax.Web.Services.Report
             string comment = rawComment?.Trim()?.TrimEnd('.');
             string strdifficulty = "";
 
-            if (string.Equals(perform, "Yes", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(difficulty, "Yes", StringComparison.OrdinalIgnoreCase))
             {
                 strdifficulty = "with difficulty";
             }

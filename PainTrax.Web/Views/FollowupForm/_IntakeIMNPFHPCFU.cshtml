@@ -1232,7 +1232,8 @@
                 $('#DOE').val(today);
                 //loadTemplate();
                 if ('@ViewBag.FormData' != '') {
-                    bindForm('@ViewBag.FormData');
+                    var jsonFromServer = @Json.Serialize(ViewBag.FormData);
+                    bindForm(jsonFromServer);
                 }
 
                     $('#patientForm').on('submit', function (e) {

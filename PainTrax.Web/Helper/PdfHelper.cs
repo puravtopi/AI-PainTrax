@@ -40,7 +40,7 @@ namespace PainTrax.Web.Helper
 
             return pdfBytes;
         }
-        public byte[] Stamping(string SourceFile, string ColumnName, string ID, Dictionary<string, string> controls, string cmpid = "0", string path = "", int provid=0)
+        public byte[] Stamping(string SourceFile, string ColumnName, string ID, Dictionary<string, string> controls, string cmpid = "0", string path = "", int provid = 0)
         {
             WebHostBuilderContext webHost = new WebHostBuilderContext();
             ParentService _parentService = new ParentService();
@@ -52,6 +52,7 @@ namespace PainTrax.Web.Helper
 
 
             DataTable dt = _parentService.GetData("select * from " + tabname + " where " + ColumnName + "=" + ID);
+            DataTable dts = _parentService.GetData("select * from  view_assessment where patient_id=" + ID);
 
             MemoryStream pdfOutput = new MemoryStream();
             PdfStamper pdfStamper = new PdfStamper(pdfReader, pdfOutput);
@@ -131,7 +132,7 @@ namespace PainTrax.Web.Helper
                     }
 
                 }
-              
+
                 if (textpair.Length > 1 && !de.Key.StartsWith("#"))
                 {
                     try
@@ -156,6 +157,7 @@ namespace PainTrax.Web.Helper
 
                     }
                 }
+
                 else
                 {
 
@@ -181,7 +183,20 @@ namespace PainTrax.Web.Helper
                         {
                             pdfFormFields.SetField(textpair[0], "");
                         }
-
+                        if (de.Key.StartsWith("$"))
+                        {
+                            try
+                            {
+                                if (dts.Rows[0][de.Key.Substring(1)] is DateTime)
+                                    pdfFormFields.SetField(de.Key.ToString(), DateTime.Parse(dts.Rows[0][de.Key.Substring(1)].ToString()).ToString("MM/dd/yyyy"));
+                                else
+                                    pdfFormFields.SetField(de.Key.ToString(), dts.Rows[0][de.Key.Substring(1)].ToString());
+                            }
+                            catch (Exception ex)
+                            {
+                                pdfFormFields.SetField(de.Key.Substring(1), "");
+                            }
+                        }
                         if (de.Key.StartsWith("#"))
                         {
                             try

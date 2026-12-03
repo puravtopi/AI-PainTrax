@@ -1112,7 +1112,9 @@
                     loadTemplate();
 
                     if ('@ViewBag.FormData' != '') {
-                        bindForm('@ViewBag.FormData');
+                         var jsonFromServer = @Json.Serialize(ViewBag.FormData);
+                         bindForm(jsonFromServer);
+                        //bindForm('@ViewBag.FormData');
                         // clearWorkStatusIfRequired();
                     }
                      function clearWorkStatusIfRequired() {
