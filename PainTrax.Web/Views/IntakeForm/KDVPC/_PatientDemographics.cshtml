@@ -1,0 +1,346 @@
+﻿
+<p>
+    Address:
+    <input id="Address" name="Address" class="form-control d-inline" style="width:350px;" />
+    City:
+    <input id="City" name="City" class="form-control d-inline" style="width:150px;"/>
+    State
+    <select id="state" required name="state" asp-items="@ViewBag.stateList" class="form-select d-inline w-auto" style="width:200px !important"></select>
+    &nbsp;&nbsp;
+    Zip:
+    <input id="Zip" name="Zip" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+     
+
+</p>
+
+<p>
+    Home Ph:
+    <input id="home_ph" name="home_ph" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    &nbsp;&nbsp;
+    Mobile:
+    <input id="mobile" name="mobile" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    Email:
+    <input id="email" name="email" class="form-control d-inline" style="width:200px;" />
+    &nbsp;&nbsp;
+    Vaccinated:
+    <select id="vaccinated" name="vaccinated" class="form-select d-inline w-auto" style="width:60px !important">
+        <option value="true">Yes</option>
+        <option value="false">No</option>
+    </select>
+   
+    &nbsp;&nbsp;
+    SSN:
+    <input id="ssn" name="ssn" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    &nbsp;&nbsp;
+    MC:   
+    <select id="mc" name="mc" class="form-select d-inline w-auto" style="width:60px !important">
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+    </select>
+
+</p>
+<p>
+    Note:
+    <textarea id="mc_details" name="mc_details" class="form-control d-inline" style="width:95%;"></textarea>
+</p>
+<p>
+    <b>Insurance Details</b>
+    <br />
+    Insurance Co.
+    <input id="prime_cmpname" name="prime_cmpname" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    Address:
+    <input id="prime_address" name="prime_address" class="form-control d-inline" style="width:250px;" />
+    &nbsp;&nbsp;
+    Phone:
+    <input id="prime_phone" name="prime_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    &nbsp;&nbsp;
+</p>
+<p>
+    Claim #:
+    <input id="prime_claim_no" name="prime_claim_no" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    Policy #:
+    <input id="prime_policy_no" name="prime_policy_no" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    WCB Group#:
+    <input id="prime_WCB_group" name="prime_WCB_group" class="form-control d-inline" style="width:150px;"/>
+</p>
+<p>
+    <b>Secondary Insurance Details</b>
+    <br />
+    Insurance Co.
+    <input id="sec_cmpname" name="sec_cmpname" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    Address:
+    <input id="sec_address" name="sec_address" class="form-control d-inline" style="width:250px;" />
+    &nbsp;&nbsp;
+    Phone:
+    <input id="sec_phone" name="sec_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    &nbsp;&nbsp;
+</p>
+<p>
+    Claim #:
+    <input id="sec_claim_no" name="sec_claim_no" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    Policy #:
+    <input id="sec_policy_no" name="sec_policy_no" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    WCB Group#:
+    <input id="sec_WCB_group" name="sec_WCB_group" class="form-control d-inline" style="width:150px;" />
+</p>
+<p>
+    <b>Employer Details</b>
+    <br />
+    Employer Name
+    <input id="emp_name" name="emp_name" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    Employer Address:
+    <input id="emp_address" name="emp_address" class="form-control d-inline" style="width:250px;" />
+    &nbsp;&nbsp;
+    Employer Phone:
+    <input id="emp_phone" name="emp_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    &nbsp;&nbsp;
+</p>
+<p>
+    Employer Fax:
+    <input id="emp_fax_no" name="emp_fax_no" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    
+</p>
+<p>
+    <b>Attorney Details</b>
+    <br />
+    Attorney Name
+    <input id="attory_name" name="attory_name" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    Attorney Ph:
+    <input id="attory_phone" name="attory_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    &nbsp;&nbsp;
+    Attorney Email
+    <input id="attory_email" type="email" name="attory_email" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    Paralegal
+    <input id="Paralegal" name="Paralegal" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+</p>
+<p>
+    <b>Adjuster  Details</b>
+    <br />
+    Adjuster  Name
+    <input id="adj_name" name="adj_name" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    Adjuster  Ph:
+    <input id="adj_phone" name="adj_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    &nbsp;&nbsp;
+    Adjuster  Email
+    <input id="adj_email" type="email" name="adj_email" class="form-control d-inline" style="width:150px;" />
+    &nbsp;&nbsp;
+    Adjuster  Fax
+    <input id="adj_fax_no" name="adj_fax_no" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    &nbsp;&nbsp;
+</p>
+
+
+
+
+<script>
+    
+    function fnCheckPatientNameOnly() {
+        var url = '@Url.Action("CheckPatientNameOnly", "IntakeForm")';
+
+        var id=$("#hdId").val();
+
+        if(id!="0");
+        {
+        var model = {
+            "fname": $("#FN").val(),
+            "lname": $("#LN").val(),
+            "dob": $("#DOB").val(),
+            "id": $("#hdId").val(),
+            "account_no": $("#AccountNo").val()
+        }
+
+        $.ajax({
+            type: "Post",
+            url: url,
+            data: model,
+            contentType: "application/x-www-form-urlencoded",
+             success: function (data, status, xhr) {
+
+                if (data.result === 1) {
+                    $('#myModalMessage').modal('show');
+                    $('#messBody').html('<p>The patient already exists in the system. Please verify the patient details before proceeding.</p>');
+                }
+
+            },
+            error: function (xhr, status, error) {
+                alert("Error!" + xhr.status);
+            },
+        });
+        }
+    }
+    function validateDateStrict(dateStr, fieldLabel, blockFuture, fieldId) {
+
+            var regex = /^(19\d{2}|20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+            if (!regex.test(dateStr)) {
+                alert(fieldLabel + " must be after 01/01/1900");
+
+                if (fieldId === "#DOB")
+                    clearDOBFields();
+                else
+                    $(fieldId).val('').focus();
+
+                return null;
+            }
+
+            var parts = dateStr.split('-');
+            var year = parseInt(parts[0], 10);
+            var month = parseInt(parts[1], 10);
+            var day = parseInt(parts[2], 10);
+
+            var date = new Date(year, month - 1, day);
+
+            if (
+                date.getFullYear() !== year ||
+                date.getMonth() !== month - 1 ||
+                date.getDate() !== day
+            ) {
+                alert("Invalid " + fieldLabel);
+
+                if (fieldId === "#DOB")
+                    clearDOBFields();
+                else
+                    $(fieldId).val('').focus();
+
+                return null;
+            }
+
+            if (blockFuture) {
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                if (date > today) {
+                    alert(fieldLabel + " cannot be future date");
+
+                    if (fieldId === "#DOB")
+                        clearDOBFields();
+                    else
+                        $(fieldId).val('').focus();
+
+                    return null;
+                }
+            }
+
+            return date;
+        }
+            function clearDOBFields() {
+            $('#DOB').val('');
+            $('#Age').val('');
+            $('#pdDOB').text('');
+            $('#pdAge').text('');
+            $('#DOB').focus();
+        }
+           function fnvalidateDatefields() {
+
+            var dob = $('#DOB').val();
+            var dos = $('#DOE').val();
+            var doa = $('#DOA').val();
+
+            var dobDate = null;
+            var dosDate = null;
+            var doaDate = null;
+
+               // DOB
+        if (dob) {
+            dobDate = validateDateStrict(dob, "DOB", true, "#DOB");
+            if (!dobDate) return;
+        }
+
+        // DOS
+        if (dos) {
+            dosDate = validateDateStrict(dos, "DOS", true, "#DOE");
+            if (!dosDate) return;
+        }
+
+        // DOA
+        // if (doa) {
+        //     doaDate = validateDateStrict(doa, "DOA", false, "#DOA");
+        //     if (!doaDate) return;
+        // }
+
+            // ---------- DOA vs DOS ----------
+       if (dosDate && doaDate && doaDate > dosDate) {
+            alert("DOA cannot be greater than DOS");
+
+            $('#DOA').val('').focus();
+            $('#pdDOA').text('');
+
+            return;
+        }
+
+            // // ---------- Side panel ----------
+            // var fullname = $("#lname").val() + ' ' + $("#fname").val();
+            // $('#pdName').text(fullname);
+
+            // if (dos) $('#pdDOS').text(fngetAGE(dos));
+            // if (doa) $('#pdDOA').text(fngetAGE(doa));
+
+            // ---------- Age ----------
+            if (dobDate && dosDate) {
+
+                var age = dosDate.getFullYear() - dobDate.getFullYear();
+                var m = dosDate.getMonth() - dobDate.getMonth();
+
+                if (m < 0 || (m === 0 && dosDate.getDate() < dobDate.getDate())) {
+                    age--;
+                }
+
+                   if (age > 90) {
+        alert("Age should not be greater than 90 years");
+
+        clearDOBFields();
+
+        return;
+    }
+            }
+
+              // $('#pdCT').text($("#compensation option:selected").text());
+              // $('#pdLoc').text($("#locationid option:selected").text());
+              // $('#pdGender').text($("#gender option:selected").text());
+        }
+        function fngetAGE(inputDate) {
+            if (inputDate) {
+                var date = new Date(inputDate);
+
+                // Extract month, date, and year
+                var month = (date.getMonth() + 1).toString().padStart(2, '0'); // Months are zero-based
+                var day = date.getDate().toString().padStart(2, '0');
+                var year = date.getFullYear();
+
+                // Format date as MM/dd/yyyy
+                var formattedDate = month + '/' + day + '/' + year;
+
+                return formattedDate;
+            }
+            return '';
+        }
+       
+    function uncheckRadio(radio) {
+        if (radio.dataset.wasChecked === "true") {
+            radio.checked = false;
+            radio.dataset.wasChecked = "false";
+        } else {
+            document.querySelectorAll(`input[name="${radio.name}"]`)
+                .forEach(r => r.dataset.wasChecked = "false");
+
+            radio.dataset.wasChecked = "true";
+        }
+    }
+
+       
+    
+
+            
+</script>

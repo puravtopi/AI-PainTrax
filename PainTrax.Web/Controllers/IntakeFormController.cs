@@ -47,6 +47,10 @@ namespace PainTrax.Web.Controllers
         private readonly SettingsService _settingservices = new SettingsService();
         private readonly DefaultDataServices _defaultService = new DefaultDataServices();
         private readonly TranscribeService _transcribeService = new TranscribeService();
+        private readonly InscosService _inscosservices = new InscosService();
+        private readonly AttorneysService _attorneyservices = new AttorneysService();
+        private readonly AadjusterService _aadjusterService = new AadjusterService();
+        private readonly EmpService _empService = new EmpService();
 
         private string _apiKey = "";
         #endregion
@@ -75,7 +79,7 @@ namespace PainTrax.Web.Controllers
             int? cmpid = HttpContext.Session.GetInt32(SessionKeys.SessionCmpId);
 
             ViewBag.locList = _commonservices.GetLocations(cmpid.Value);
-
+            ViewBag.stateList = _commonservices.GetState(cmpid.Value);
             IntakeForm obj = new IntakeForm();
             return View(obj);
         }
@@ -642,7 +646,7 @@ namespace PainTrax.Web.Controllers
             int? cmpid = HttpContext.Session.GetInt32(SessionKeys.SessionCmpId);
 
             ViewBag.locList = _commonservices.GetLocations(cmpid.Value);
-
+            ViewBag.stateList = _commonservices.GetState(cmpid.Value);
             var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "IntakeForm//WR1.xml");
             ViewBag.WR1 = new SelectList(this.GetDropDownList(path, "WR1"), "Name", "Name");
             path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "IntakeForm//WR2.xml");
@@ -968,6 +972,7 @@ namespace PainTrax.Web.Controllers
         [HttpPost]
         public IActionResult SaveForm([FromBody] object formData)
         {
+            int priminsId = 0, secinsId = 0, attornyId = 0, adjusterId = 0, empId = 0;
             string clientcode = HttpContext.Session.GetString(SessionKeys.SessionCmpClientId).ToLower();
             IReportHelper reportHelper = null;
 
@@ -992,7 +997,7 @@ namespace PainTrax.Web.Controllers
             }
 
             int? cmpid = HttpContext.Session.GetInt32(SessionKeys.SessionCmpId);
-
+            int? userid = HttpContext.Session.GetInt32(SessionKeys.SessionCmpUserId);
 
             var result = "0";
 
@@ -1003,489 +1008,1172 @@ namespace PainTrax.Web.Controllers
 
             if (model.Id != "0")
                 patientId = model.PatientId != null ? Convert.ToInt32(model.PatientId) : 0;
-
-
-
-            if (model != null)
+            if (clientcode == "paintest")
             {
-                model.client_code = clientcode;
-                InitialIntakeAI initialIntakeAI = new InitialIntakeAI()
+                if (model != null)
                 {
-                    Id = model.Id == "" ? 0 : Convert.ToInt32(model.Id),
-                    CmpId = cmpid,
-                    Visit_Type = "IE",
-                    DOA = doa,
-                    DOB = dob,
-                    //DOE = System.DateTime.Now,
-                    DOE = DateTime.TryParse(model.DOE, out var parsedDOE) ? parsedDOE : (DateTime?)null,
-                    FormData = json,
-                    FN = model.FN,
-                    LN = model.LN,
-                    PatientSubmitDate = DateTime.TryParse(model.PatientSubmitDate, out var PatientSubmitDate) ? parsedDOA : (DateTime?)null,
-                    LocationId = string.IsNullOrEmpty(model.LocationId) ? null : Convert.ToInt32(model.LocationId),
-                    DLPath = model.DLPath,
-                    Diagnosis = model.Diagnosis,
-                    Treatment = model.Treatment,
-                    TreatmentIds = model.TreatmentIds,
-                    TreatmentDelimitDesc = model.TreatmentDelimitDesc,
-                    AccidentType = model.AccidentType,
-                    AccidentDescriptionAudio = model.AccidentDescriptionAudio
-                };
-                result = service.SaveInitialIntakeAI(initialIntakeAI);
-
-                var InjuryType = "MM";
-                var Handeness = "1";
-
-
-                if (model.DominantHand != null)
-                {
-                    if (model.DominantHand.ToLower() == "right-handed")
-                        Handeness = "1";
-                    else if (model.DominantHand.ToLower() == "left-handed")
-                        Handeness = "2";
-                }
-
-                if (model.InjuryType == "work-related")
-                    InjuryType = "WC";
-                else if (model.InjuryType == "lien")
-                    InjuryType = "Lien";
-                else
-                    InjuryType = model.InjuryType;
-
-                string path = Environment.WebRootPath;
-
-
-                string ccContent = "", peContent = "", dtrContent = "", sensoryContent = "",
-                    mmstContent = "", recommadation = "", socialHistory = "";
-                var defaultPage1 = _defaultSettingService.GetOnePage1(cmpid.Value);
-                if (clientcode == "bhfpc" || clientcode == "ipmc" || clientcode == "imnpfhpc")
-                {
-                    peContent = reportHelper.GetPE(model, path);
-                    dtrContent = reportHelper.GetDTR(model, path);
-                    sensoryContent = reportHelper.GetSensory(model, path);
-                    mmstContent = reportHelper.GetMMST(model, path);
-                    ccContent = reportHelper.GetCC(model);
-                    recommadation = reportHelper.GenerateRecommandation(model);
-                    socialHistory = reportHelper.GenerateSocialHistory(model);
-                }
-                else
-                {
-                    ccContent = string.IsNullOrEmpty(reportHelper.GetCC(model)) ? defaultPage1.cc : reportHelper.GetCC(model);
-                    //ccContent = this.GetBHFCC(model);
-                }
-
-                string assessment = defaultPage1.daignosis_desc == null ? "" : defaultPage1.daignosis_desc;
-                assessment = assessment.Replace("#sex", model.Gender);
-
-
-                string vital = "", pmh = "", psh = "", med = "", allergy = "", working = "", dd = "", gait = "", ros = "", adl = "", occupation = "", working_desc = "";
-
-                if (!string.IsNullOrEmpty(model.Height) && !string.IsNullOrEmpty(model.Weight))
-                {
-                    vital = "The patient’s height is " + model.Height + ", weight is " + model.Weight + " pounds, and BMI is _____.";
-                }
-                if (!string.IsNullOrEmpty(model.Heightft) && !string.IsNullOrEmpty(model.Weight))
-                {
-                    if (clientcode == "imnpfhpc")
-                        vital = "H: " + model.Heightft + "’" + model.Heightinch + "\", W: " + model.Weight + " lbs, BMI: " + model.BMI + ".";
-                    else
-                        vital = "H: " + model.Heightft + "’" + model.Heightinch + "\", W: " + model.Weight + " lbs, SpO2: " + model.SpO + "%, HR: " + model.HR + ", BMI: " + model.BMI + ".";
-                }
-
-                if (clientcode == "imnpfhpc")
-                {
-                    ros = reportHelper.GenerateRosIrina(model);
-                    model.IsPMH = "Yes";
-                    model.IsSMH = "Yes";
-                    model.Meds = "Yes";
-                    gait = reportHelper.GenerateGait(model.GAITrdo, model.GAITOther, model.GAITOthertxt);
-                }
-                else
-                {
-                    ros = reportHelper.GenerateRos(model.ROS, model.ROSOther);
-                    gait = reportHelper.GenerateGait(model.GAITMultiR, model.GAITMulti, model.GAITOther);
-                }
-
-                pmh = reportHelper.GeneratePmh(model.IsPMH, model.PMH, model.PMHOther);
-                psh = reportHelper.GeneratePsh(model.IsSMH, model.PSH);
-                med = reportHelper.GenerateMeds(model.Meds, string.IsNullOrEmpty(model.OtherMeds) ? model.MedsOther : model.OtherMeds);
-                allergy = reportHelper.GenerateAllergy(model.Allergy, model.AllergyReaction);
-
-                dd = string.IsNullOrEmpty(model.DisabilityPercentage) ? model.degree : model.DisabilityPercentage + "%";
-                adl = reportHelper.GenerateADL(model);
-                occupation = reportHelper.GenerateOccupation(model.Occupation, model.JobTitle);
-                working_desc = reportHelper.GenerateJob(model);
-                string history = reportHelper.GenerateHistory(model);
-                if (model.IsWorking != null)
-                    working = model.IsWorking.TrimEnd('.') + ". " + working_desc;
-
-                var cleanDiagnosis = model.Diagnosis?.Replace("<li>", "<p>").Replace("</li>", "</p>");
-
-                if (initialIntakeAI.Id == 0)
-                {
-
-                    if (IsPatientPresent(model.FN, model.LN, doa, dob, patientId))
+                    model.client_code = clientcode;
+                    InitialIntakeAI initialIntakeAI = new InitialIntakeAI()
                     {
-                        return Json(new { success = false, message = "The patient already exists in the system. Please verify the patient details before proceeding." });
+                        Id = model.Id == "" ? 0 : Convert.ToInt32(model.Id),
+                        CmpId = cmpid,
+                        Visit_Type = "IE",
+                        DOA = doa,
+                        DOB = dob,
+                        //DOE = System.DateTime.Now,
+                        DOE = DateTime.TryParse(model.DOE, out var parsedDOE) ? parsedDOE : (DateTime?)null,
+                        FormData = json,
+                        FN = model.FN,
+                        LN = model.LN,
+                        PatientSubmitDate = DateTime.TryParse(model.PatientSubmitDate, out var PatientSubmitDate) ? parsedDOA : (DateTime?)null,
+                        LocationId = string.IsNullOrEmpty(model.LocationId) ? null : Convert.ToInt32(model.LocationId),
+                        DLPath = model.DLPath,
+                        Diagnosis = model.Diagnosis,
+                        Treatment = model.Treatment,
+                        TreatmentIds = model.TreatmentIds,
+                        TreatmentDelimitDesc = model.TreatmentDelimitDesc,
+                        AccidentType = model.AccidentType,
+                        AccidentDescriptionAudio = model.AccidentDescriptionAudio
+                    };
+                    result = service.SaveInitialIntakeAI(initialIntakeAI);
+
+                    var InjuryType = "MM";
+                    var Handeness = "1";
+
+
+                    if (model.DominantHand != null)
+                    {
+                        if (model.DominantHand.ToLower() == "right-handed")
+                            Handeness = "1";
+                        else if (model.DominantHand.ToLower() == "left-handed")
+                            Handeness = "2";
                     }
 
-                    if (result != "0")
+                    if (model.InjuryType == "work-related")
+                        InjuryType = "WC";
+                    else if (model.InjuryType == "lien")
+                        InjuryType = "Lien";
+                    else
+                        InjuryType = model.InjuryType;
+
+                    string path = Environment.WebRootPath;
+
+
+                    string ccContent = "", peContent = "", dtrContent = "", sensoryContent = "",
+                        mmstContent = "", recommadation = "", socialHistory = "";
+                    var defaultPage1 = _defaultSettingService.GetOnePage1(cmpid.Value);
+                    if (clientcode == "bhfpc" || clientcode == "ipmc" || clientcode == "imnpfhpc")
                     {
-                        tbl_patient objPatient = new tbl_patient()
+                        peContent = reportHelper.GetPE(model, path);
+                        dtrContent = reportHelper.GetDTR(model, path);
+                        sensoryContent = reportHelper.GetSensory(model, path);
+                        mmstContent = reportHelper.GetMMST(model, path);
+                        ccContent = reportHelper.GetCC(model);
+                        recommadation = reportHelper.GenerateRecommandation(model);
+                        socialHistory = reportHelper.GenerateSocialHistory(model);
+                    }
+                    else
+                    {
+                        ccContent = string.IsNullOrEmpty(reportHelper.GetCC(model)) ? defaultPage1.cc : reportHelper.GetCC(model);
+                        //ccContent = this.GetBHFCC(model);
+                    }
+
+                    string assessment = defaultPage1.daignosis_desc == null ? "" : defaultPage1.daignosis_desc;
+                    assessment = assessment.Replace("#sex", model.Gender);
+
+
+                    string vital = "", pmh = "", psh = "", med = "", allergy = "", working = "", dd = "", gait = "", ros = "", adl = "", occupation = "", working_desc = "";
+
+                    if (!string.IsNullOrEmpty(model.Height) && !string.IsNullOrEmpty(model.Weight))
+                    {
+                        vital = "The patient’s height is " + model.Height + ", weight is " + model.Weight + " pounds, and BMI is _____.";
+                    }
+                    if (!string.IsNullOrEmpty(model.Heightft) && !string.IsNullOrEmpty(model.Weight))
+                    {
+                        if (clientcode == "imnpfhpc")
+                            vital = "H: " + model.Heightft + "’" + model.Heightinch + "\", W: " + model.Weight + " lbs, BMI: " + model.BMI + ".";
+                        else
+                            vital = "H: " + model.Heightft + "’" + model.Heightinch + "\", W: " + model.Weight + " lbs, SpO2: " + model.SpO + "%, HR: " + model.HR + ", BMI: " + model.BMI + ".";
+                    }
+
+                    if (clientcode == "imnpfhpc")
+                    {
+                        ros = reportHelper.GenerateRosIrina(model);
+                        model.IsPMH = "Yes";
+                        model.IsSMH = "Yes";
+                        model.Meds = "Yes";
+                        gait = reportHelper.GenerateGait(model.GAITrdo, model.GAITOther, model.GAITOthertxt);
+                    }
+                    else
+                    {
+                        ros = reportHelper.GenerateRos(model.ROS, model.ROSOther);
+                        gait = reportHelper.GenerateGait(model.GAITMultiR, model.GAITMulti, model.GAITOther);
+                    }
+
+                    pmh = reportHelper.GeneratePmh(model.IsPMH, model.PMH, model.PMHOther);
+                    psh = reportHelper.GeneratePsh(model.IsSMH, model.PSH);
+                    med = reportHelper.GenerateMeds(model.Meds, string.IsNullOrEmpty(model.OtherMeds) ? model.MedsOther : model.OtherMeds);
+                    allergy = reportHelper.GenerateAllergy(model.Allergy, model.AllergyReaction);
+
+                    dd = string.IsNullOrEmpty(model.DisabilityPercentage) ? model.degree : model.DisabilityPercentage + "%";
+
+
+
+
+
+                    adl = reportHelper.GenerateADL(model);
+                    occupation = reportHelper.GenerateOccupation(model.Occupation, model.JobTitle);
+                    working_desc = reportHelper.GenerateJob(model);
+                    string history = reportHelper.GenerateHistory(model);
+                    if (model.IsWorking != null)
+                        working = model.IsWorking.TrimEnd('.') + ". " + working_desc;
+
+                    var cleanDiagnosis = model.Diagnosis?.Replace("<li>", "<p>").Replace("</li>", "</p>");
+
+                    if (initialIntakeAI.Id == 0)
+                    {
+
+                        if (IsPatientPresent(model.FN, model.LN, doa, dob, patientId))
                         {
-                            account_no = null,
-                            address = null,
-                            city = null,
-                            dob = string.IsNullOrEmpty(model.DOB) ? null : Convert.ToDateTime(model.DOB),
-                            email = null,
-                            fname = model.FN,
-                            gender = model.Gender.ToLower() == "male" ? "1" : "2",
-                            home_ph = null,
-                            lname = model.LN,
-                            mc = null,
-                            mc_details = null,
-                            mname = null,
-                            mobile = null,
-                            handeness = Handeness,
-                            ssn = null,
-                            state = null,
-                            age = string.IsNullOrEmpty(model.Age) ? 0 : Convert.ToInt16(model.Age),
-                            cmp_id = cmpid,
+                            return Json(new { success = false, message = "The patient already exists in the system. Please verify the patient details before proceeding." });
+                        }
 
-                        };
-
-                        patientId = _patientservices.Insert(objPatient);
-
-                        if (patientId > 0)
+                        if (result != "0")
                         {
-                            model.PatientId = patientId.ToString();
-
-                            var objIE = new tbl_patient_ie()
+                            tbl_patient objPatient = new tbl_patient()
                             {
+                                account_no = null,
+                                address = model.Address,
+                                city = model.City,
+                                dob = string.IsNullOrEmpty(model.DOB) ? null : Convert.ToDateTime(model.DOB),
+                                email = model.email,
+                                fname = model.FN,
+                                gender = model.Gender.ToLower() == "male" ? "1" : "2",
+                                home_ph = model.home_ph,
+                                lname = model.LN,
+                                mc = model.mc,
+                                mc_details = model.mc_details,
+                                mname = null,
+                                mobile = model.mobile,
+                                handeness = Handeness,
+                                ssn = model.ssn,
+                                state = model.state,
+                                age = string.IsNullOrEmpty(model.Age) ? 0 : Convert.ToInt16(model.Age),
+                                vaccinated = Convert.ToBoolean(model.vaccinated),
+                                cmp_id = cmpid,
 
-                                doa = string.IsNullOrEmpty(model.DOA) ? null : Convert.ToDateTime(model.DOA),
-                                doe = string.IsNullOrEmpty(model.DOE) ? null : Convert.ToDateTime(model.DOE),
-                                location_id = string.IsNullOrEmpty(model.LocationId) ? 0 : Convert.ToInt16(model.LocationId),
-                                is_active = true,
-                                patient_id = patientId,
-                                compensation = InjuryType,
-                                accident_type = model.AccidentType,
-                                provider_id = string.IsNullOrEmpty(model.ProviderId) ? null : Convert.ToInt32(model.ProviderId),
-                                intakeid = Convert.ToInt32(result),
                             };
 
-                            var ie = _ieService.Insert(objIE);
+                            patientId = _patientservices.Insert(objPatient);
 
-                            if (ie > 0)
+                            if (patientId > 0)
                             {
-                                if (string.IsNullOrEmpty(history))
+                                model.PatientId = patientId.ToString();
+                                List<tbl_inscos> insdata = new List<tbl_inscos>();
+                                tbl_inscos objInscos = new tbl_inscos();
+                                var query = "";
+                                if (!string.IsNullOrEmpty(model.prime_cmpname))
                                 {
-                                    if (defaultPage1 != null)
+                                    query = " and cmpname='" + model.prime_cmpname + "' and cmp_id=" + cmpid + "";
+
+                                    insdata = _inscosservices.GetAll(query);
+
+                                    //save primary insurance
+
+                                    objInscos = new tbl_inscos()
                                     {
+                                        address1 = model.prime_address,
+                                        cmpname = model.prime_cmpname,
+                                        telephone = model.prime_phone,
+                                        cmp_id = cmpid,
+                                        createdby = userid
 
-                                        history = defaultPage1.history;
+                                    };
 
-                                        history = history.Replace("#fname", model.FN);
-                                        history = history.Replace("#fn", model.FN);
-                                        history = history.Replace("#lname", model.LN);
-                                        history = history.Replace("#ln", model.LN);
+                                    if (insdata.Count > 0)
+                                    {
+                                        objInscos.id = insdata[0].id.Value;
+                                        _inscosservices.Update(objInscos);
+                                        priminsId = insdata[0].id.Value;
+                                    }
+                                    else
+                                    {
+                                        priminsId = _inscosservices.Insert(objInscos);
+                                    }
 
-                                        history = history.Replace("#dos", model.DOE);
-                                        //history = history.Replace("#doi", model.DOA);
-                                        history = history.Replace("#handedness", model.DominantHand);
-                                        history = history.Replace("#sex", model.Gender);
-                                        history = history.Replace("#gender", Common.GetMrMrsFromSex(model.Gender == "male" ? "1" : "2"));
+                                }
+                                if (!string.IsNullOrEmpty(model.sec_cmpname))
+                                {
 
+                                    query = " and cmpname='" + model.sec_cmpname + "' and cmp_id=" + cmpid + "";
+
+                                    insdata = _inscosservices.GetAll(query);
+
+                                    //save secondary insurance
+
+                                    objInscos = new tbl_inscos()
+                                    {
+                                        address1 = model.sec_address,
+                                        cmpname = model.sec_cmpname,
+                                        telephone = model.sec_phone,
+                                        cmp_id = cmpid,
+                                        createdby = userid
+
+                                    };
+
+                                    if (insdata.Count > 0)
+                                    {
+                                        objInscos.id = insdata[0].id.Value;
+                                        _inscosservices.Update(objInscos);
+                                        secinsId = insdata[0].id.Value;
+                                    }
+                                    else
+                                    {
+                                        secinsId = _inscosservices.Insert(objInscos);
                                     }
                                 }
-                                var objPage1 = new tbl_ie_page1()
+
+                                if (!string.IsNullOrEmpty(model.attory_name))
                                 {
-                                    pmh = string.IsNullOrEmpty(pmh) ? defaultPage1.pmh : pmh,
-                                    dd = string.IsNullOrEmpty(dd) ? defaultPage1.dd : dd,
-                                    psh = string.IsNullOrEmpty(psh) ? defaultPage1.psh : psh,
-                                    bodypart = string.Join(",", model.Complaints),
-                                    allergies = allergy,
-                                    // assessment = string.IsNullOrEmpty(model.Diagnosis) ? assessment : "<ol>" + model.Diagnosis + "</ol>" + model.DiagnosisOther,
-                                    assessment = string.IsNullOrEmpty(model.Diagnosis)
-                                    ? assessment
-                                    : cleanDiagnosis + model.DiagnosisOther,
-                                    ie_id = ie,
-                                    vital = string.IsNullOrEmpty(vital) ? defaultPage1.vital : vital,
-                                    cc = ccContent,
-                                    daignosis_desc = assessment,
-                                    pe = string.IsNullOrEmpty(peContent) ? defaultPage1.pe : peContent,
-                                    //pe = defaultPage1.pe,
-                                    family_history = defaultPage1.family_history,
-                                    history = history,
-                                    medication = med,
-                                    note = defaultPage1.note,
-                                    occupation = string.IsNullOrEmpty(occupation) ? defaultPage1.occupation : occupation,
-                                    plan = defaultPage1.plan,
-                                    rom = defaultPage1.rom,
-                                    social_history = string.IsNullOrEmpty(socialHistory) ? defaultPage1.social_history : socialHistory,
-                                    work_status = string.IsNullOrEmpty(working) ? defaultPage1.work_status : working,
-                                };
 
-                                _ieService.InsertPage1(objPage1);
+                                    query = " and Attorney='" + model.attory_name + "' and cmp_id=" + cmpid + "";
 
-                                model.PatientIEId = ie.ToString();
+                                    var attrydata = _attorneyservices.GetAll(query);
 
-                                var defaultPage2 = _defaultSettingService.GetOnePage2(cmpid.Value);
 
-                                if (defaultPage2 != null)
-                                {
-                                    var objPage2 = new tbl_ie_page2()
+                                    //save attorney
+
+                                    tbl_attorneys objAttorneys = new tbl_attorneys()
                                     {
-                                        ie_id = ie,
-                                        ros = string.IsNullOrEmpty(ros) ? defaultPage2.ros : ros,
-                                        aod = string.IsNullOrEmpty(adl) ? defaultPage2.aod : adl,
-                                        other = defaultPage2?.other,
-                                        cmp_id = cmpid.Value,
-                                        patient_id = patientId,
+                                        Attorney = model.attory_name,
+                                        EmailId = model.attory_email,
+                                        ContactNo = model.attory_phone,
+                                        cmp_id = cmpid,
+                                        CreatedBy = userid,
+                                        Paralegal = model.Paralegal
+
+
                                     };
 
-                                    _ieService.InsertPage2(objPage2);
+                                    if (attrydata.Count > 0)
+                                    {
+                                        objAttorneys.Id = attrydata[0].Id.Value;
+                                        _attorneyservices.Update(objAttorneys);
+                                        attornyId = attrydata[0].Id.Value;
+                                    }
+                                    else
+                                    {
+                                        attornyId = _attorneyservices.Insert(objAttorneys);
+                                    }
                                 }
 
-                                var defaultNE = _defaultSettingService.GetOneNE(cmpid.Value);
-
-                                if (defaultNE != null)
+                                if (!string.IsNullOrEmpty(model.adj_name))
                                 {
-                                    var objNE = new tbl_ie_ne()
+                                    query = " and adjuster='" + model.adj_name + "' and cmp_id=" + cmpid + "";
+
+                                    var adjdata = _aadjusterService.GetAll(query);
+
+                                    //save adjuster
+
+                                    tbl_adjuster objAdjuster = new tbl_adjuster()
                                     {
-                                        ie_id = ie,
-                                        neurological_exam = defaultNE?.neurological_exam,
-                                        sensory = string.IsNullOrEmpty(sensoryContent) ? defaultNE?.sensory : sensoryContent,
-                                        manual_muscle_strength_testing = string.IsNullOrEmpty(mmstContent) ? defaultNE?.manual_muscle_strength_testing : mmstContent,
-                                        other_content = string.IsNullOrEmpty(dtrContent) ? defaultNE?.other_content : dtrContent,
-                                        cmp_id = cmpid.Value,
-                                        patient_id = patientId,
+                                        adjuster = model.adj_name,
+                                        emailaddress = model.adj_email,
+                                        telephone = model.adj_phone,
+                                        fax = model.adj_fax_no,
+                                        cmp_id = cmpid,
+                                        created_by = userid
                                     };
 
-                                    _ieService.InsertNE(objNE);
+                                    if (adjdata.Count > 0)
+                                    {
+                                        objAdjuster.id = adjdata[0].id.Value;
+                                        _aadjusterService.Update(objAdjuster);
+                                        adjusterId = adjdata[0].id.Value;
+                                    }
+                                    else
+                                    {
+                                        adjusterId = _aadjusterService.Insert(objAdjuster);
+                                    }
                                 }
 
-                                var objOther = new tbl_ie_other()
+                                if (!string.IsNullOrEmpty(model.emp_name))
                                 {
-                                    ie_id = ie,
+                                    query = " and name='" + model.emp_name + "' and patient_id=" + model.PatientId + "";
 
+                                    var empdata = _empService.GetAll(query);
+
+                                    //save employee
+
+                                    tbl_emp objEmp = new tbl_emp()
+                                    {
+                                        address = model.emp_address,
+                                        name = model.emp_name,
+                                        phone = model.emp_phone,
+                                        fax = model.emp_fax_no,
+                                        patient_id = patientId
+                                    };
+
+                                    if (empdata.Count > 0)
+                                    {
+                                        objEmp.id = empdata[0].id.Value;
+                                        _empService.Update(objEmp);
+                                        empId = empdata[0].id.Value;
+                                    }
+                                    else
+                                    {
+                                        empId = _empService.Insert(objEmp);
+                                    }
+                                }
+                                //var objInscos = new tbl_inscos()
+                                //{
+
+                                //    address1 = model.prime_address,
+                                //    cmpname = model.prime_cmpname,
+                                //    telephone = model.prime_phone,
+                                //    cmp_id = cmpid,
+                                //    createdby = userid,
+                                //};
+                                //var priminsId = _inscosservices.Insert(objInscos);
+
+                                //objInscos = new tbl_inscos()
+                                //{
+                                //    address1 = model.sec_address,
+                                //    cmpname = model.sec_cmpname,
+                                //    telephone = model.sec_phone,
+                                //    cmp_id = cmpid,
+                                //    createdby = userid
+
+                                //};
+
+                                var objIE = new tbl_patient_ie()
+                                {
+
+                                    doa = string.IsNullOrEmpty(model.DOA) ? null : Convert.ToDateTime(model.DOA),
+                                    doe = string.IsNullOrEmpty(model.DOE) ? null : Convert.ToDateTime(model.DOE),
+                                    location_id = string.IsNullOrEmpty(model.LocationId) ? 0 : Convert.ToInt16(model.LocationId),
+                                    is_active = true,
                                     patient_id = patientId,
-                                    treatment_delimit = model.TreatmentIds,
-                                    treatment_delimit_desc = model.TreatmentDelimitDesc,
-                                    treatment_details = string.IsNullOrEmpty(recommadation) ? model.TreatmentDesc : recommadation,
-                                    followup_duration = HttpContext.Session.GetString(SessionKeys.SessionFUDate),
-
+                                    compensation = InjuryType,
+                                    accident_type = model.AccidentType,
+                                    provider_id = string.IsNullOrEmpty(model.ProviderId) ? null : Convert.ToInt32(model.ProviderId),
+                                    intakeid = Convert.ToInt32(result),
+                                    adjuster_id = adjusterId,
+                                    attorney_id = attornyId,
+                                    created_by = userid,
+                                    emp_id = empId,
+                                    primary_claim_no = model.prime_claim_no,
+                                    primary_ins_cmp_id = priminsId,
+                                    primary_policy_no = model.prime_policy_no,
+                                    primary_wcb_group = model.prime_WCB_group,
+                                    secondary_claim_no = model.sec_claim_no,
+                                    secondary_ins_cmp_id = secinsId,
+                                    secondary_policy_no = model.sec_policy_no,
+                                    secondary_wcb_group = model.sec_WCB_group,
+                                    state = model.state
                                 };
 
-                                _ieService.InsertOtherPage(objOther);
-
-                                var _page3Setting = _settingservices.GetOne(cmpid.Value);
-
-                                var dataPage3 = new tbl_ie_page3();
-
-                                dataPage3.diagcervialbulge_study = "1";
-                                dataPage3.diagcervialbulge_comma = _page3Setting.diagcervialbulge_comma;
-                                dataPage3.diagthoracicbulge_study = "1";
-                                dataPage3.diagthoracicbulge_comma = _page3Setting.diagthoracicbulge_comma;
-                                dataPage3.diaglumberbulge_study = "1";
-                                dataPage3.diaglumberbulge_comma = _page3Setting.diaglumberbulge_comma;
-                                dataPage3.diagleftshoulder_study = "1";
-                                dataPage3.diagleftshoulder_comma = _page3Setting.diagleftshoulder_comma;
-                                dataPage3.diagrightshoulder_study = "1";
-                                dataPage3.diagrightshoulder_comma = _page3Setting.diagrightshoulder_comma;
-                                dataPage3.diagleftknee_study = "1";
-                                dataPage3.diagleftknee_comma = _page3Setting.diagleftknee_comma;
-                                dataPage3.diagrightknee_study = "1";
-                                dataPage3.diagrightknee_comma = _page3Setting.diagrightknee_comma;
-                                dataPage3.diaglumberbulge_study = "1";
-                                dataPage3.diaglumberbulge_comma = _page3Setting.diaglumberbulge_comma;
-
-                                dataPage3.other1_study = "0";
-                                dataPage3.other1_comma = _page3Setting.other1_comma;
-                                dataPage3.other2_study = "0";
-                                dataPage3.other2_comma = _page3Setting.other2_comma;
-                                dataPage3.other3_study = "0";
-                                dataPage3.other3_comma = _page3Setting.other3_comma;
-                                dataPage3.other4_study = "0";
-                                dataPage3.other4_comma = _page3Setting.other4_comma;
-                                dataPage3.other5_study = "0";
-                                dataPage3.other5_comma = _page3Setting.other5_comma;
-                                dataPage3.other6_study = "0";
-                                dataPage3.other6_comma = _page3Setting.other6_comma;
-                                dataPage3.other7_study = "0";
-                                dataPage3.other7_comma = _page3Setting.other7_comma;
-
-                                dataPage3.gait = string.IsNullOrEmpty(gait) ? (string.IsNullOrEmpty(dataPage3.gait) ? _page3Setting.gait_default : dataPage3.gait) :
-                                    gait;
+                                var ie = _ieService.Insert(objIE);
 
 
-                                var _defaultdata = _defaultService.GetOneByCompany(cmpid.Value);
-
-                                if (_defaultdata != null)
+                                if (ie > 0)
                                 {
-                                    dataPage3.goal = _defaultdata.goal;
-                                    dataPage3.care = _defaultdata.care;
-                                }
-                                dataPage3.ie_id = ie;
-                                dataPage3.cmp_id = cmpid.Value;
-
-                                _ieService.InsertPage3(dataPage3);
-
-                                using JsonDocument doc = JsonDocument.Parse(json);
-
-                                string[] planUTPI = Array.Empty<string>();
-
-                                // 1. Check if the property exists
-                                if (doc.RootElement.TryGetProperty("PlanUTPI", out JsonElement planElement))
-                                {
-                                    // 2. Optional: Ensure it is actually an array before enumerating
-                                    if (planElement.ValueKind == JsonValueKind.Array)
+                                    if (string.IsNullOrEmpty(history))
                                     {
-                                        planUTPI = planElement
-                                            .EnumerateArray()
-                                            .Select(x => x.GetString() ?? string.Empty)
-                                            .ToArray();
+                                        if (defaultPage1 != null)
+                                        {
+
+                                            history = defaultPage1.history;
+
+                                            history = history.Replace("#fname", model.FN);
+                                            history = history.Replace("#fn", model.FN);
+                                            history = history.Replace("#lname", model.LN);
+                                            history = history.Replace("#ln", model.LN);
+
+                                            history = history.Replace("#dos", model.DOE);
+                                            //history = history.Replace("#doi", model.DOA);
+                                            history = history.Replace("#handedness", model.DominantHand);
+                                            history = history.Replace("#sex", model.Gender);
+                                            history = history.Replace("#gender", Common.GetMrMrsFromSex(model.Gender == "male" ? "1" : "2"));
+
+                                        }
                                     }
-                                }
-                                foreach (string data in planUTPI)
-                                {
-                                    var _obj = new ProcedureDetailsIntakeVM()
+
+                                    var objPage1 = new tbl_ie_page1()
                                     {
-                                        PatientIEID = ie,
-                                        MCode = data,
-                                        PatientFuID = null,
-                                        Cmp_Id = cmpid.Value,
-                                        Date = DateTime.TryParse(model.DOE, out var pDOE) ? pDOE : (DateTime?)null,
-                                        IsExecuted = true
+                                        pmh = string.IsNullOrEmpty(pmh) ? defaultPage1.pmh : pmh,
+                                        dd = string.IsNullOrEmpty(dd) ? defaultPage1.dd : dd,
+                                        psh = string.IsNullOrEmpty(psh) ? defaultPage1.psh : psh,
+                                        bodypart = string.Join(",", model.Complaints),
+                                        allergies = allergy,
+                                        // assessment = string.IsNullOrEmpty(model.Diagnosis) ? assessment : "<ol>" + model.Diagnosis + "</ol>" + model.DiagnosisOther,
+                                        assessment = string.IsNullOrEmpty(model.Diagnosis)
+                                        ? assessment
+                                        : cleanDiagnosis + model.DiagnosisOther,
+                                        ie_id = ie,
+                                        vital = string.IsNullOrEmpty(vital) ? defaultPage1.vital : vital,
+                                        cc = ccContent,
+                                        daignosis_desc = assessment,
+                                        pe = string.IsNullOrEmpty(peContent) ? defaultPage1.pe : peContent,
+                                        //pe = defaultPage1.pe,
+                                        family_history = defaultPage1.family_history,
+                                        history = history,
+                                        medication = med,
+                                        note = defaultPage1.note,
+                                        occupation = string.IsNullOrEmpty(occupation) ? defaultPage1.occupation : occupation,
+                                        plan = defaultPage1.plan,
+                                        rom = defaultPage1.rom,
+                                        social_history = string.IsNullOrEmpty(socialHistory) ? defaultPage1.social_history : socialHistory,
+                                        work_status = string.IsNullOrEmpty(working) ? defaultPage1.work_status : working,
                                     };
-                                    _pocservices.SaveProcedureDetailsIntake(_obj);
-                                }
 
-                                string[] recommendation = Array.Empty<string>();
+                                    _ieService.InsertPage1(objPage1);
 
-                                // 1. Check if the property exists
-                                if (doc.RootElement.TryGetProperty("Recommendation", out JsonElement recommendationElement))
-                                {
-                                    // 2. Optional: Ensure it is actually an array before enumerating
-                                    if (recommendationElement.ValueKind == JsonValueKind.Array)
+                                    model.PatientIEId = ie.ToString();
+
+                                    var defaultPage2 = _defaultSettingService.GetOnePage2(cmpid.Value);
+
+                                    if (defaultPage2 != null)
                                     {
-                                        recommendation = recommendationElement
-                                            .EnumerateArray()
-                                            .Select(x => x.GetString() ?? string.Empty)
-                                            .ToArray();
+                                        var objPage2 = new tbl_ie_page2()
+                                        {
+                                            ie_id = ie,
+                                            ros = string.IsNullOrEmpty(ros) ? defaultPage2.ros : ros,
+                                            aod = string.IsNullOrEmpty(adl) ? defaultPage2.aod : adl,
+                                            other = defaultPage2?.other,
+                                            cmp_id = cmpid.Value,
+                                            patient_id = patientId,
+                                        };
+
+                                        _ieService.InsertPage2(objPage2);
                                     }
-                                }
-                                foreach (string data in recommendation)
-                                {
-                                    var _obj = new ProcedureDetailsIntakeVM()
+
+                                    var defaultNE = _defaultSettingService.GetOneNE(cmpid.Value);
+
+                                    if (defaultNE != null)
                                     {
-                                        PatientIEID = ie,
-                                        MCode = data,
-                                        PatientFuID = null,
-                                        Cmp_Id = cmpid.Value,
-                                        Date = DateTime.TryParse(model.DOE, out var pDOE) ? pDOE : (DateTime?)null,
-                                        IsExecuted = false
+                                        var objNE = new tbl_ie_ne()
+                                        {
+                                            ie_id = ie,
+                                            neurological_exam = defaultNE?.neurological_exam,
+                                            sensory = string.IsNullOrEmpty(sensoryContent) ? defaultNE?.sensory : sensoryContent,
+                                            manual_muscle_strength_testing = string.IsNullOrEmpty(mmstContent) ? defaultNE?.manual_muscle_strength_testing : mmstContent,
+                                            other_content = string.IsNullOrEmpty(dtrContent) ? defaultNE?.other_content : dtrContent,
+                                            cmp_id = cmpid.Value,
+                                            patient_id = patientId,
+                                        };
+
+                                        _ieService.InsertNE(objNE);
+                                    }
+
+                                    var objOther = new tbl_ie_other()
+                                    {
+                                        ie_id = ie,
+
+                                        patient_id = patientId,
+                                        treatment_delimit = model.TreatmentIds,
+                                        treatment_delimit_desc = model.TreatmentDelimitDesc,
+                                        treatment_details = string.IsNullOrEmpty(recommadation) ? model.TreatmentDesc : recommadation,
+                                        followup_duration = HttpContext.Session.GetString(SessionKeys.SessionFUDate),
+
                                     };
-                                    _pocservices.SaveProcedureDetailsIntake(_obj);
+
+                                    _ieService.InsertOtherPage(objOther);
+
+                                    var _page3Setting = _settingservices.GetOne(cmpid.Value);
+
+                                    var dataPage3 = new tbl_ie_page3();
+
+                                    dataPage3.diagcervialbulge_study = "1";
+                                    dataPage3.diagcervialbulge_comma = _page3Setting.diagcervialbulge_comma;
+                                    dataPage3.diagthoracicbulge_study = "1";
+                                    dataPage3.diagthoracicbulge_comma = _page3Setting.diagthoracicbulge_comma;
+                                    dataPage3.diaglumberbulge_study = "1";
+                                    dataPage3.diaglumberbulge_comma = _page3Setting.diaglumberbulge_comma;
+                                    dataPage3.diagleftshoulder_study = "1";
+                                    dataPage3.diagleftshoulder_comma = _page3Setting.diagleftshoulder_comma;
+                                    dataPage3.diagrightshoulder_study = "1";
+                                    dataPage3.diagrightshoulder_comma = _page3Setting.diagrightshoulder_comma;
+                                    dataPage3.diagleftknee_study = "1";
+                                    dataPage3.diagleftknee_comma = _page3Setting.diagleftknee_comma;
+                                    dataPage3.diagrightknee_study = "1";
+                                    dataPage3.diagrightknee_comma = _page3Setting.diagrightknee_comma;
+                                    dataPage3.diaglumberbulge_study = "1";
+                                    dataPage3.diaglumberbulge_comma = _page3Setting.diaglumberbulge_comma;
+
+                                    dataPage3.other1_study = "0";
+                                    dataPage3.other1_comma = _page3Setting.other1_comma;
+                                    dataPage3.other2_study = "0";
+                                    dataPage3.other2_comma = _page3Setting.other2_comma;
+                                    dataPage3.other3_study = "0";
+                                    dataPage3.other3_comma = _page3Setting.other3_comma;
+                                    dataPage3.other4_study = "0";
+                                    dataPage3.other4_comma = _page3Setting.other4_comma;
+                                    dataPage3.other5_study = "0";
+                                    dataPage3.other5_comma = _page3Setting.other5_comma;
+                                    dataPage3.other6_study = "0";
+                                    dataPage3.other6_comma = _page3Setting.other6_comma;
+                                    dataPage3.other7_study = "0";
+                                    dataPage3.other7_comma = _page3Setting.other7_comma;
+
+                                    dataPage3.gait = string.IsNullOrEmpty(gait) ? (string.IsNullOrEmpty(dataPage3.gait) ? _page3Setting.gait_default : dataPage3.gait) :
+                                        gait;
+
+
+                                    var _defaultdata = _defaultService.GetOneByCompany(cmpid.Value);
+
+                                    if (_defaultdata != null)
+                                    {
+                                        dataPage3.goal = _defaultdata.goal;
+                                        dataPage3.care = _defaultdata.care;
+                                    }
+                                    dataPage3.ie_id = ie;
+                                    dataPage3.cmp_id = cmpid.Value;
+
+                                    _ieService.InsertPage3(dataPage3);
+
+                                    using JsonDocument doc = JsonDocument.Parse(json);
+
+                                    string[] planUTPI = Array.Empty<string>();
+
+                                    // 1. Check if the property exists
+                                    if (doc.RootElement.TryGetProperty("PlanUTPI", out JsonElement planElement))
+                                    {
+                                        // 2. Optional: Ensure it is actually an array before enumerating
+                                        if (planElement.ValueKind == JsonValueKind.Array)
+                                        {
+                                            planUTPI = planElement
+                                                .EnumerateArray()
+                                                .Select(x => x.GetString() ?? string.Empty)
+                                                .ToArray();
+                                        }
+                                    }
+                                    foreach (string data in planUTPI)
+                                    {
+                                        var _obj = new ProcedureDetailsIntakeVM()
+                                        {
+                                            PatientIEID = ie,
+                                            MCode = data,
+                                            PatientFuID = null,
+                                            Cmp_Id = cmpid.Value,
+                                            Date = DateTime.TryParse(model.DOE, out var pDOE) ? pDOE : (DateTime?)null,
+                                            IsExecuted = true
+                                        };
+                                        _pocservices.SaveProcedureDetailsIntake(_obj);
+                                    }
+
+                                    string[] recommendation = Array.Empty<string>();
+
+                                    // 1. Check if the property exists
+                                    if (doc.RootElement.TryGetProperty("Recommendation", out JsonElement recommendationElement))
+                                    {
+                                        // 2. Optional: Ensure it is actually an array before enumerating
+                                        if (recommendationElement.ValueKind == JsonValueKind.Array)
+                                        {
+                                            recommendation = recommendationElement
+                                                .EnumerateArray()
+                                                .Select(x => x.GetString() ?? string.Empty)
+                                                .ToArray();
+                                        }
+                                    }
+                                    foreach (string data in recommendation)
+                                    {
+                                        var _obj = new ProcedureDetailsIntakeVM()
+                                        {
+                                            PatientIEID = ie,
+                                            MCode = data,
+                                            PatientFuID = null,
+                                            Cmp_Id = cmpid.Value,
+                                            Date = DateTime.TryParse(model.DOE, out var pDOE) ? pDOE : (DateTime?)null,
+                                            IsExecuted = false
+                                        };
+                                        _pocservices.SaveProcedureDetailsIntake(_obj);
+                                    }
                                 }
                             }
                         }
                     }
+                    else
+                    {
+                        var objIE = new tbl_patient_ie()
+                        {
+                            doa = string.IsNullOrEmpty(model.DOA) ? null : Convert.ToDateTime(model.DOA),
+                            doe = string.IsNullOrEmpty(model.DOE) ? null : Convert.ToDateTime(model.DOE),
+                            compensation = InjuryType,
+                            intakeid = initialIntakeAI.Id,
+                            location_id = string.IsNullOrEmpty(model.LocationId) ? null : Convert.ToInt32(model.LocationId),
+                            provider_id = string.IsNullOrEmpty(model.ProviderId) ? null : Convert.ToInt32(model.ProviderId),
+
+                        };
+                        _ieService.UpdateFromIntake(objIE);
+                        patientId = string.IsNullOrEmpty(model.PatientId) ? 0 : Convert.ToInt32(model.PatientId);
+                        _ieService.UpdateHandeness(Handeness, patientId);
+
+                        var objPage1 = new tbl_ie_page1()
+                        {
+
+                            bodypart = string.Join(",", model.Complaints),
+                            id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId),
+                            cc = ccContent,
+                            pe = peContent,
+                            //  assessment = string.IsNullOrEmpty(model.Diagnosis) ? assessment + "<p>" + model.DiagnosisOther + "</p>" : assessment + "<ol>" + model.Diagnosis + "</ol>" + model.DiagnosisOther,
+                            assessment = string.IsNullOrEmpty(model.Diagnosis)
+                                        ? assessment
+                                        : cleanDiagnosis + model.DiagnosisOther,
+                            vital = vital,
+                            pmh = pmh,
+                            psh = psh,
+                            medication = med,
+                            allergies = allergy,
+                            work_status = working,
+                            dd = dd,
+                            history = history,
+                            occupation = occupation,
+                            social_history = socialHistory
+                        };
+
+                        _ieService.UpdatePage1Intake(objPage1);
+
+                        var objNE = new tbl_ie_ne()
+                        {
+                            sensory = sensoryContent,
+                            manual_muscle_strength_testing = mmstContent,
+                            other_content = dtrContent,
+                            ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId)
+                        };
+
+                        _ieService.UpdateNEIntake(objNE);
+
+
+                        var objP2 = new tbl_ie_page2()
+                        {
+                            ros = ros,
+                            aod = adl,
+                            ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId)
+                        };
+
+                        _ieService.UpdatePage2Intake(objP2);
+
+
+
+
+                        var objpatient = new tbl_patient()
+                        {
+                            dob = string.IsNullOrEmpty(model.DOB) ? null : Convert.ToDateTime(model.DOB),
+                            fname = model.FN,
+                            gender = model.Gender.ToLower() == "male" ? "1" : "2",
+                            lname = model.LN,
+                            handeness = Handeness,
+                            age = string.IsNullOrEmpty(model.Age) ? 0 : Convert.ToInt16(model.Age),
+                            cmp_id = cmpid,
+                            id = patientId,
+                        };
+                        _patientservices.UpdateIntakePatient(objpatient);
+
+                        int ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId);
+                        _ieService.UpdatePage3Intake(ie_id, gait);
+                    }
+
+                    var objIntOther = new tbl_ie_other()
+                    {
+                        note3 = model.DrNote,
+                        followup_duration = string.IsNullOrEmpty(model.FollowUpOther) ? model.FollowUp : model.FollowUpOther,
+                        followup_date = string.IsNullOrEmpty(model.FollowUpDate) ? null : Convert.ToDateTime(model.FollowUpDate),
+                        ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId),
+                        treatment_details = recommadation,
+                    };
+
+                    _ieService.UpdateOtherPageIntake(objIntOther);
+
+                    //return RedirectToAction("Index", "Visit");
                 }
-                else
-                {
-                    var objIE = new tbl_patient_ie()
-                    {
-                        doa = string.IsNullOrEmpty(model.DOA) ? null : Convert.ToDateTime(model.DOA),
-                        doe = string.IsNullOrEmpty(model.DOE) ? null : Convert.ToDateTime(model.DOE),
-                        compensation = InjuryType,
-                        intakeid = initialIntakeAI.Id,
-                        location_id = string.IsNullOrEmpty(model.LocationId) ? null : Convert.ToInt32(model.LocationId),
-                        provider_id = string.IsNullOrEmpty(model.ProviderId) ? null : Convert.ToInt32(model.ProviderId),
-
-                    };
-                    _ieService.UpdateFromIntake(objIE);
-                    patientId = string.IsNullOrEmpty(model.PatientId) ? 0 : Convert.ToInt32(model.PatientId);
-                    _ieService.UpdateHandeness(Handeness, patientId);
-
-                    var objPage1 = new tbl_ie_page1()
-                    {
-
-                        bodypart = string.Join(",", model.Complaints),
-                        id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId),
-                        cc = ccContent,
-                        pe = peContent,
-                        //  assessment = string.IsNullOrEmpty(model.Diagnosis) ? assessment + "<p>" + model.DiagnosisOther + "</p>" : assessment + "<ol>" + model.Diagnosis + "</ol>" + model.DiagnosisOther,
-                        assessment = string.IsNullOrEmpty(model.Diagnosis)
-                                    ? assessment
-                                    : cleanDiagnosis + model.DiagnosisOther,
-                        vital = vital,
-                        pmh = pmh,
-                        psh = psh,
-                        medication = med,
-                        allergies = allergy,
-                        work_status = working,
-                        dd = dd,
-                        history = history,
-                        occupation = occupation,
-                        social_history = socialHistory
-                    };
-
-                    _ieService.UpdatePage1Intake(objPage1);
-
-                    var objNE = new tbl_ie_ne()
-                    {
-                        sensory = sensoryContent,
-                        manual_muscle_strength_testing = mmstContent,
-                        other_content = dtrContent,
-                        ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId)
-                    };
-
-                    _ieService.UpdateNEIntake(objNE);
-
-
-                    var objP2 = new tbl_ie_page2()
-                    {
-                        ros = ros,
-                        aod = adl,
-                        ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId)
-                    };
-
-                    _ieService.UpdatePage2Intake(objP2);
-
-
-
-
-                    var objpatient = new tbl_patient()
-                    {
-                        dob = string.IsNullOrEmpty(model.DOB) ? null : Convert.ToDateTime(model.DOB),
-                        fname = model.FN,
-                        gender = model.Gender.ToLower() == "male" ? "1" : "2",
-                        lname = model.LN,
-                        handeness = Handeness,
-                        age = string.IsNullOrEmpty(model.Age) ? 0 : Convert.ToInt16(model.Age),
-                        cmp_id = cmpid,
-                        id = patientId,
-                    };
-                    _patientservices.UpdateIntakePatient(objpatient);
-
-                    int ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId);
-                    _ieService.UpdatePage3Intake(ie_id, gait);
-                }
-
-                var objIntOther = new tbl_ie_other()
-                {
-                    note3 = model.DrNote,
-                    followup_duration = string.IsNullOrEmpty(model.FollowUpOther) ? model.FollowUp : model.FollowUpOther,
-                    followup_date = string.IsNullOrEmpty(model.FollowUpDate) ? null : Convert.ToDateTime(model.FollowUpDate),
-                    ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId),
-                    treatment_details = recommadation,
-                };
-
-                _ieService.UpdateOtherPageIntake(objIntOther);
-
-                //return RedirectToAction("Index", "Visit");
             }
+            else
+            {
+                if (model != null)
+                {
+                    model.client_code = clientcode;
+                    InitialIntakeAI initialIntakeAI = new InitialIntakeAI()
+                    {
+                        Id = model.Id == "" ? 0 : Convert.ToInt32(model.Id),
+                        CmpId = cmpid,
+                        Visit_Type = "IE",
+                        DOA = doa,
+                        DOB = dob,
+                        //DOE = System.DateTime.Now,
+                        DOE = DateTime.TryParse(model.DOE, out var parsedDOE) ? parsedDOE : (DateTime?)null,
+                        FormData = json,
+                        FN = model.FN,
+                        LN = model.LN,
+                        PatientSubmitDate = DateTime.TryParse(model.PatientSubmitDate, out var PatientSubmitDate) ? parsedDOA : (DateTime?)null,
+                        LocationId = string.IsNullOrEmpty(model.LocationId) ? null : Convert.ToInt32(model.LocationId),
+                        DLPath = model.DLPath,
+                        Diagnosis = model.Diagnosis,
+                        Treatment = model.Treatment,
+                        TreatmentIds = model.TreatmentIds,
+                        TreatmentDelimitDesc = model.TreatmentDelimitDesc,
+                        AccidentType = model.AccidentType,
+                        AccidentDescriptionAudio = model.AccidentDescriptionAudio
+                    };
+                    result = service.SaveInitialIntakeAI(initialIntakeAI);
+
+                    var InjuryType = "MM";
+                    var Handeness = "1";
+
+
+                    if (model.DominantHand != null)
+                    {
+                        if (model.DominantHand.ToLower() == "right-handed")
+                            Handeness = "1";
+                        else if (model.DominantHand.ToLower() == "left-handed")
+                            Handeness = "2";
+                    }
+
+                    if (model.InjuryType == "work-related")
+                        InjuryType = "WC";
+                    else if (model.InjuryType == "lien")
+                        InjuryType = "Lien";
+                    else
+                        InjuryType = model.InjuryType;
+
+                    string path = Environment.WebRootPath;
+
+
+                    string ccContent = "", peContent = "", dtrContent = "", sensoryContent = "",
+                        mmstContent = "", recommadation = "", socialHistory = "";
+                    var defaultPage1 = _defaultSettingService.GetOnePage1(cmpid.Value);
+                    if (clientcode == "bhfpc" || clientcode == "ipmc" || clientcode == "imnpfhpc")
+                    {
+                        peContent = reportHelper.GetPE(model, path);
+                        dtrContent = reportHelper.GetDTR(model, path);
+                        sensoryContent = reportHelper.GetSensory(model, path);
+                        mmstContent = reportHelper.GetMMST(model, path);
+                        ccContent = reportHelper.GetCC(model);
+                        recommadation = reportHelper.GenerateRecommandation(model);
+                        socialHistory = reportHelper.GenerateSocialHistory(model);
+                    }
+                    else
+                    {
+                        ccContent = string.IsNullOrEmpty(reportHelper.GetCC(model)) ? defaultPage1.cc : reportHelper.GetCC(model);
+                        //ccContent = this.GetBHFCC(model);
+                    }
+
+                    string assessment = defaultPage1.daignosis_desc == null ? "" : defaultPage1.daignosis_desc;
+                    assessment = assessment.Replace("#sex", model.Gender);
+
+
+                    string vital = "", pmh = "", psh = "", med = "", allergy = "", working = "", dd = "", gait = "", ros = "", adl = "", occupation = "", working_desc = "";
+
+                    if (!string.IsNullOrEmpty(model.Height) && !string.IsNullOrEmpty(model.Weight))
+                    {
+                        vital = "The patient’s height is " + model.Height + ", weight is " + model.Weight + " pounds, and BMI is _____.";
+                    }
+                    if (!string.IsNullOrEmpty(model.Heightft) && !string.IsNullOrEmpty(model.Weight))
+                    {
+                        if (clientcode == "imnpfhpc")
+                            vital = "H: " + model.Heightft + "’" + model.Heightinch + "\", W: " + model.Weight + " lbs, BMI: " + model.BMI + ".";
+                        else
+                            vital = "H: " + model.Heightft + "’" + model.Heightinch + "\", W: " + model.Weight + " lbs, SpO2: " + model.SpO + "%, HR: " + model.HR + ", BMI: " + model.BMI + ".";
+                    }
+
+                    if (clientcode == "imnpfhpc")
+                    {
+                        ros = reportHelper.GenerateRosIrina(model);
+                        model.IsPMH = "Yes";
+                        model.IsSMH = "Yes";
+                        model.Meds = "Yes";
+                        gait = reportHelper.GenerateGait(model.GAITrdo, model.GAITOther, model.GAITOthertxt);
+                    }
+                    else
+                    {
+                        ros = reportHelper.GenerateRos(model.ROS, model.ROSOther);
+                        gait = reportHelper.GenerateGait(model.GAITMultiR, model.GAITMulti, model.GAITOther);
+                    }
+
+                    pmh = reportHelper.GeneratePmh(model.IsPMH, model.PMH, model.PMHOther);
+                    psh = reportHelper.GeneratePsh(model.IsSMH, model.PSH);
+                    med = reportHelper.GenerateMeds(model.Meds, string.IsNullOrEmpty(model.OtherMeds) ? model.MedsOther : model.OtherMeds);
+                    allergy = reportHelper.GenerateAllergy(model.Allergy, model.AllergyReaction);
+
+                    dd = string.IsNullOrEmpty(model.DisabilityPercentage) ? model.degree : model.DisabilityPercentage + "%";
+                    adl = reportHelper.GenerateADL(model);
+                    occupation = reportHelper.GenerateOccupation(model.Occupation, model.JobTitle);
+                    working_desc = reportHelper.GenerateJob(model);
+                    string history = reportHelper.GenerateHistory(model);
+                    if (model.IsWorking != null)
+                        working = model.IsWorking.TrimEnd('.') + ". " + working_desc;
+
+                    var cleanDiagnosis = model.Diagnosis?.Replace("<li>", "<p>").Replace("</li>", "</p>");
+
+                    if (initialIntakeAI.Id == 0)
+                    {
+
+                        if (IsPatientPresent(model.FN, model.LN, doa, dob, patientId))
+                        {
+                            return Json(new { success = false, message = "The patient already exists in the system. Please verify the patient details before proceeding." });
+                        }
+
+                        if (result != "0")
+                        {
+                            tbl_patient objPatient = new tbl_patient()
+                            {
+                                account_no = null,
+                                address = null,
+                                city = null,
+                                dob = string.IsNullOrEmpty(model.DOB) ? null : Convert.ToDateTime(model.DOB),
+                                email = null,
+                                fname = model.FN,
+                                gender = model.Gender.ToLower() == "male" ? "1" : "2",
+                                home_ph = null,
+                                lname = model.LN,
+                                mc = null,
+                                mc_details = null,
+                                mname = null,
+                                mobile = null,
+                                handeness = Handeness,
+                                ssn = null,
+                                state = null,
+                                age = string.IsNullOrEmpty(model.Age) ? 0 : Convert.ToInt16(model.Age),
+                                cmp_id = cmpid,
+
+                            };
+
+                            patientId = _patientservices.Insert(objPatient);
+
+                            if (patientId > 0)
+                            {
+                                model.PatientId = patientId.ToString();
+
+                                var objIE = new tbl_patient_ie()
+                                {
+
+                                    doa = string.IsNullOrEmpty(model.DOA) ? null : Convert.ToDateTime(model.DOA),
+                                    doe = string.IsNullOrEmpty(model.DOE) ? null : Convert.ToDateTime(model.DOE),
+                                    location_id = string.IsNullOrEmpty(model.LocationId) ? 0 : Convert.ToInt16(model.LocationId),
+                                    is_active = true,
+                                    patient_id = patientId,
+                                    compensation = InjuryType,
+                                    accident_type = model.AccidentType,
+                                    provider_id = string.IsNullOrEmpty(model.ProviderId) ? null : Convert.ToInt32(model.ProviderId),
+                                    intakeid = Convert.ToInt32(result),
+                                };
+
+                                var ie = _ieService.Insert(objIE);
+
+                                if (ie > 0)
+                                {
+                                    if (string.IsNullOrEmpty(history))
+                                    {
+                                        if (defaultPage1 != null)
+                                        {
+
+                                            history = defaultPage1.history;
+
+                                            history = history.Replace("#fname", model.FN);
+                                            history = history.Replace("#fn", model.FN);
+                                            history = history.Replace("#lname", model.LN);
+                                            history = history.Replace("#ln", model.LN);
+
+                                            history = history.Replace("#dos", model.DOE);
+                                            //history = history.Replace("#doi", model.DOA);
+                                            history = history.Replace("#handedness", model.DominantHand);
+                                            history = history.Replace("#sex", model.Gender);
+                                            history = history.Replace("#gender", Common.GetMrMrsFromSex(model.Gender == "male" ? "1" : "2"));
+
+                                        }
+                                    }
+                                    var objPage1 = new tbl_ie_page1()
+                                    {
+                                        pmh = string.IsNullOrEmpty(pmh) ? defaultPage1.pmh : pmh,
+                                        dd = string.IsNullOrEmpty(dd) ? defaultPage1.dd : dd,
+                                        psh = string.IsNullOrEmpty(psh) ? defaultPage1.psh : psh,
+                                        bodypart = string.Join(",", model.Complaints),
+                                        allergies = allergy,
+                                        // assessment = string.IsNullOrEmpty(model.Diagnosis) ? assessment : "<ol>" + model.Diagnosis + "</ol>" + model.DiagnosisOther,
+                                        assessment = string.IsNullOrEmpty(model.Diagnosis)
+                                        ? assessment
+                                        : cleanDiagnosis + model.DiagnosisOther,
+                                        ie_id = ie,
+                                        vital = string.IsNullOrEmpty(vital) ? defaultPage1.vital : vital,
+                                        cc = ccContent,
+                                        daignosis_desc = assessment,
+                                        pe = string.IsNullOrEmpty(peContent) ? defaultPage1.pe : peContent,
+                                        //pe = defaultPage1.pe,
+                                        family_history = defaultPage1.family_history,
+                                        history = history,
+                                        medication = med,
+                                        note = defaultPage1.note,
+                                        occupation = string.IsNullOrEmpty(occupation) ? defaultPage1.occupation : occupation,
+                                        plan = defaultPage1.plan,
+                                        rom = defaultPage1.rom,
+                                        social_history = string.IsNullOrEmpty(socialHistory) ? defaultPage1.social_history : socialHistory,
+                                        work_status = string.IsNullOrEmpty(working) ? defaultPage1.work_status : working,
+                                    };
+
+                                    _ieService.InsertPage1(objPage1);
+
+                                    model.PatientIEId = ie.ToString();
+
+                                    var defaultPage2 = _defaultSettingService.GetOnePage2(cmpid.Value);
+
+                                    if (defaultPage2 != null)
+                                    {
+                                        var objPage2 = new tbl_ie_page2()
+                                        {
+                                            ie_id = ie,
+                                            ros = string.IsNullOrEmpty(ros) ? defaultPage2.ros : ros,
+                                            aod = string.IsNullOrEmpty(adl) ? defaultPage2.aod : adl,
+                                            other = defaultPage2?.other,
+                                            cmp_id = cmpid.Value,
+                                            patient_id = patientId,
+                                        };
+
+                                        _ieService.InsertPage2(objPage2);
+                                    }
+
+                                    var defaultNE = _defaultSettingService.GetOneNE(cmpid.Value);
+
+                                    if (defaultNE != null)
+                                    {
+                                        var objNE = new tbl_ie_ne()
+                                        {
+                                            ie_id = ie,
+                                            neurological_exam = defaultNE?.neurological_exam,
+                                            sensory = string.IsNullOrEmpty(sensoryContent) ? defaultNE?.sensory : sensoryContent,
+                                            manual_muscle_strength_testing = string.IsNullOrEmpty(mmstContent) ? defaultNE?.manual_muscle_strength_testing : mmstContent,
+                                            other_content = string.IsNullOrEmpty(dtrContent) ? defaultNE?.other_content : dtrContent,
+                                            cmp_id = cmpid.Value,
+                                            patient_id = patientId,
+                                        };
+
+                                        _ieService.InsertNE(objNE);
+                                    }
+
+                                    var objOther = new tbl_ie_other()
+                                    {
+                                        ie_id = ie,
+
+                                        patient_id = patientId,
+                                        treatment_delimit = model.TreatmentIds,
+                                        treatment_delimit_desc = model.TreatmentDelimitDesc,
+                                        treatment_details = string.IsNullOrEmpty(recommadation) ? model.TreatmentDesc : recommadation,
+                                        followup_duration = HttpContext.Session.GetString(SessionKeys.SessionFUDate),
+
+                                    };
+
+                                    _ieService.InsertOtherPage(objOther);
+
+                                    var _page3Setting = _settingservices.GetOne(cmpid.Value);
+
+                                    var dataPage3 = new tbl_ie_page3();
+
+                                    dataPage3.diagcervialbulge_study = "1";
+                                    dataPage3.diagcervialbulge_comma = _page3Setting.diagcervialbulge_comma;
+                                    dataPage3.diagthoracicbulge_study = "1";
+                                    dataPage3.diagthoracicbulge_comma = _page3Setting.diagthoracicbulge_comma;
+                                    dataPage3.diaglumberbulge_study = "1";
+                                    dataPage3.diaglumberbulge_comma = _page3Setting.diaglumberbulge_comma;
+                                    dataPage3.diagleftshoulder_study = "1";
+                                    dataPage3.diagleftshoulder_comma = _page3Setting.diagleftshoulder_comma;
+                                    dataPage3.diagrightshoulder_study = "1";
+                                    dataPage3.diagrightshoulder_comma = _page3Setting.diagrightshoulder_comma;
+                                    dataPage3.diagleftknee_study = "1";
+                                    dataPage3.diagleftknee_comma = _page3Setting.diagleftknee_comma;
+                                    dataPage3.diagrightknee_study = "1";
+                                    dataPage3.diagrightknee_comma = _page3Setting.diagrightknee_comma;
+                                    dataPage3.diaglumberbulge_study = "1";
+                                    dataPage3.diaglumberbulge_comma = _page3Setting.diaglumberbulge_comma;
+
+                                    dataPage3.other1_study = "0";
+                                    dataPage3.other1_comma = _page3Setting.other1_comma;
+                                    dataPage3.other2_study = "0";
+                                    dataPage3.other2_comma = _page3Setting.other2_comma;
+                                    dataPage3.other3_study = "0";
+                                    dataPage3.other3_comma = _page3Setting.other3_comma;
+                                    dataPage3.other4_study = "0";
+                                    dataPage3.other4_comma = _page3Setting.other4_comma;
+                                    dataPage3.other5_study = "0";
+                                    dataPage3.other5_comma = _page3Setting.other5_comma;
+                                    dataPage3.other6_study = "0";
+                                    dataPage3.other6_comma = _page3Setting.other6_comma;
+                                    dataPage3.other7_study = "0";
+                                    dataPage3.other7_comma = _page3Setting.other7_comma;
+
+                                    dataPage3.gait = string.IsNullOrEmpty(gait) ? (string.IsNullOrEmpty(dataPage3.gait) ? _page3Setting.gait_default : dataPage3.gait) :
+                                        gait;
+
+
+                                    var _defaultdata = _defaultService.GetOneByCompany(cmpid.Value);
+
+                                    if (_defaultdata != null)
+                                    {
+                                        dataPage3.goal = _defaultdata.goal;
+                                        dataPage3.care = _defaultdata.care;
+                                    }
+                                    dataPage3.ie_id = ie;
+                                    dataPage3.cmp_id = cmpid.Value;
+
+                                    _ieService.InsertPage3(dataPage3);
+
+                                    using JsonDocument doc = JsonDocument.Parse(json);
+
+                                    string[] planUTPI = Array.Empty<string>();
+
+                                    // 1. Check if the property exists
+                                    if (doc.RootElement.TryGetProperty("PlanUTPI", out JsonElement planElement))
+                                    {
+                                        // 2. Optional: Ensure it is actually an array before enumerating
+                                        if (planElement.ValueKind == JsonValueKind.Array)
+                                        {
+                                            planUTPI = planElement
+                                                .EnumerateArray()
+                                                .Select(x => x.GetString() ?? string.Empty)
+                                                .ToArray();
+                                        }
+                                    }
+                                    foreach (string data in planUTPI)
+                                    {
+                                        var _obj = new ProcedureDetailsIntakeVM()
+                                        {
+                                            PatientIEID = ie,
+                                            MCode = data,
+                                            PatientFuID = null,
+                                            Cmp_Id = cmpid.Value,
+                                            Date = DateTime.TryParse(model.DOE, out var pDOE) ? pDOE : (DateTime?)null,
+                                            IsExecuted = true
+                                        };
+                                        _pocservices.SaveProcedureDetailsIntake(_obj);
+                                    }
+
+                                    string[] recommendation = Array.Empty<string>();
+
+                                    // 1. Check if the property exists
+                                    if (doc.RootElement.TryGetProperty("Recommendation", out JsonElement recommendationElement))
+                                    {
+                                        // 2. Optional: Ensure it is actually an array before enumerating
+                                        if (recommendationElement.ValueKind == JsonValueKind.Array)
+                                        {
+                                            recommendation = recommendationElement
+                                                .EnumerateArray()
+                                                .Select(x => x.GetString() ?? string.Empty)
+                                                .ToArray();
+                                        }
+                                    }
+                                    foreach (string data in recommendation)
+                                    {
+                                        var _obj = new ProcedureDetailsIntakeVM()
+                                        {
+                                            PatientIEID = ie,
+                                            MCode = data,
+                                            PatientFuID = null,
+                                            Cmp_Id = cmpid.Value,
+                                            Date = DateTime.TryParse(model.DOE, out var pDOE) ? pDOE : (DateTime?)null,
+                                            IsExecuted = false
+                                        };
+                                        _pocservices.SaveProcedureDetailsIntake(_obj);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        var objIE = new tbl_patient_ie()
+                        {
+                            doa = string.IsNullOrEmpty(model.DOA) ? null : Convert.ToDateTime(model.DOA),
+                            doe = string.IsNullOrEmpty(model.DOE) ? null : Convert.ToDateTime(model.DOE),
+                            compensation = InjuryType,
+                            intakeid = initialIntakeAI.Id,
+                            location_id = string.IsNullOrEmpty(model.LocationId) ? null : Convert.ToInt32(model.LocationId),
+                            provider_id = string.IsNullOrEmpty(model.ProviderId) ? null : Convert.ToInt32(model.ProviderId),
+
+                        };
+                        _ieService.UpdateFromIntake(objIE);
+                        patientId = string.IsNullOrEmpty(model.PatientId) ? 0 : Convert.ToInt32(model.PatientId);
+                        _ieService.UpdateHandeness(Handeness, patientId);
+
+                        var objPage1 = new tbl_ie_page1()
+                        {
+
+                            bodypart = string.Join(",", model.Complaints),
+                            id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId),
+                            cc = ccContent,
+                            pe = peContent,
+                            //  assessment = string.IsNullOrEmpty(model.Diagnosis) ? assessment + "<p>" + model.DiagnosisOther + "</p>" : assessment + "<ol>" + model.Diagnosis + "</ol>" + model.DiagnosisOther,
+                            assessment = string.IsNullOrEmpty(model.Diagnosis)
+                                        ? assessment
+                                        : cleanDiagnosis + model.DiagnosisOther,
+                            vital = vital,
+                            pmh = pmh,
+                            psh = psh,
+                            medication = med,
+                            allergies = allergy,
+                            work_status = working,
+                            dd = dd,
+                            history = history,
+                            occupation = occupation,
+                            social_history = socialHistory
+                        };
+
+                        _ieService.UpdatePage1Intake(objPage1);
+
+                        var objNE = new tbl_ie_ne()
+                        {
+                            sensory = sensoryContent,
+                            manual_muscle_strength_testing = mmstContent,
+                            other_content = dtrContent,
+                            ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId)
+                        };
+
+                        _ieService.UpdateNEIntake(objNE);
+
+
+                        var objP2 = new tbl_ie_page2()
+                        {
+                            ros = ros,
+                            aod = adl,
+                            ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId)
+                        };
+
+                        _ieService.UpdatePage2Intake(objP2);
+
+
+
+
+                        var objpatient = new tbl_patient()
+                        {
+                            dob = string.IsNullOrEmpty(model.DOB) ? null : Convert.ToDateTime(model.DOB),
+                            fname = model.FN,
+                            gender = model.Gender.ToLower() == "male" ? "1" : "2",
+                            lname = model.LN,
+                            handeness = Handeness,
+                            age = string.IsNullOrEmpty(model.Age) ? 0 : Convert.ToInt16(model.Age),
+                            cmp_id = cmpid,
+                            id = patientId,
+                        };
+                        _patientservices.UpdateIntakePatient(objpatient);
+
+                        int ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId);
+                        _ieService.UpdatePage3Intake(ie_id, gait);
+                    }
+
+                    var objIntOther = new tbl_ie_other()
+                    {
+                        note3 = model.DrNote,
+                        followup_duration = string.IsNullOrEmpty(model.FollowUpOther) ? model.FollowUp : model.FollowUpOther,
+                        followup_date = string.IsNullOrEmpty(model.FollowUpDate) ? null : Convert.ToDateTime(model.FollowUpDate),
+                        ie_id = string.IsNullOrEmpty(model.PatientIEId) ? 0 : Convert.ToInt32(model.PatientIEId),
+                        treatment_details = recommadation,
+                    };
+
+                    _ieService.UpdateOtherPageIntake(objIntOther);
+
+                    //return RedirectToAction("Index", "Visit");
+                }
+            }
+
+
+            
             return Json(new
             {
                 success = true,

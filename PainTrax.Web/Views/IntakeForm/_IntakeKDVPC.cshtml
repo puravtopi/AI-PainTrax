@@ -14,6 +14,37 @@
     .error {
         border: 2px solid red !important;
     }
+    /* jQuery UI Autocomplete dropdown */
+    .ui-autocomplete {
+        position: absolute !important;
+        z-index: 999999 !important;
+        max-height: 250px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: #ffffff !important;
+        border: 1px solid #cccccc !important;
+        border-radius: 4px;
+        padding: 5px 0;
+        list-style: none;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+        .ui-autocomplete .ui-menu-item {
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .ui-autocomplete .ui-menu-item-wrapper {
+            padding: 8px 12px;
+            color: #333333;
+            font-size: 14px;
+        }
+
+        .ui-autocomplete .ui-state-active {
+            background: #e9ecef !important;
+            border: none !important;
+            color: #000000 !important;
+        }
 </style>
 
 <link href="~/assets/css/intakesheet.css" rel="stylesheet" />
@@ -178,6 +209,19 @@
                                     <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                                         <div class="accordion-body">
                                             <partial name="KDVPC/_PatientDetails" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingDemo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDemo" aria-expanded="false" aria-controls="collapseDemo">
+                                            Patient Demographics
+                                        </button>
+
+                                    </h2>
+                                    <div id="collapseDemo" class="accordion-collapse collapse" aria-labelledby="headingDemo" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <partial name="KDVPC/_PatientDemographics" />
                                         </div>
                                     </div>
                                 </div>
@@ -493,7 +537,51 @@
     });
 
 </script>
+@*Auto Complete*@
+<script>
 
+    function autoclosepopup() {
+        $('#myModalMessage').data('hideInterval', setTimeout(function () {
+            $('#myModalMessage').modal('hide');
+        }, 1000));
+    }
+
+    /* New Function in Script*/
+    function DownloadPdf(id, fname, lname) {
+        var downloadurl = '@Url.Action("GeneratePdf", "Forms")';
+        //alert(fname);
+        var checkboxes = $('.pdfCheckbox');
+        var txt_date = '';
+        var txt_surgery = '';
+        var txt_docName = '';
+        var txt_MCode_Proc = '';
+        var txtProcedureCode = '';
+        // Loop through each checkbox element
+        downloadurl = downloadurl + '?pdffile=Demo.pdf&id=' + id + '&txt_date=' + txt_date + '&txt_surgery=' + txt_surgery + '&txt_docName=' + txt_docName + '&txt_MCode_Proc=' + txt_MCode_Proc + '&txtProcedureCode=' + txtProcedureCode;
+        fetch(downloadurl)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                console.log(response);
+                return response.blob();
+            })
+            .then(blob => {
+                // Handle the Excel file data here
+
+                var link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.download = lname + "," + fname + "_Demo.pdf";
+                link.click();
+            })
+            .catch(error => {
+                console.error('Error downloading Excel file:', error);
+            });
+
+    }
+
+
+</script>
 <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
 <script>
 
@@ -1239,21 +1327,21 @@
 
             $(document).ready(function () {
 
-                const hash = window.location.hash; // e.g., "#collapseTwo"
+                // const hash = window.location.hash; // e.g., "#collapseTwo"
 
-                if (hash && $(hash).length && $(hash).hasClass('accordion-collapse')) {
-                    if (hash !== '#collapseOne') {
-                        $('#collapseOne').collapse('hide');
-                    }
-                    $(hash).collapse('show');
-                }
+                // if (hash && $(hash).length && $(hash).hasClass('accordion-collapse')) {
+                //     if (hash !== '#collapseOne') {
+                //         $('#collapseOne').collapse('hide');
+                //     }
+                //     $(hash).collapse('show');
+                // }
 
 
-                $('#accordionExample').on('hide.bs.collapse', function (e) {
-                    // e.target gives the element that is closing
-                    const closingSectionId = e.target.id;
-                    saveForm(true);
-                });
+                // $('#accordionExample').on('hide.bs.collapse', function (e) {
+                //     // e.target gives the element that is closing
+                //     const closingSectionId = e.target.id;
+                //     saveForm(true);
+                // });
                 // Load template and initialize preview
                 var today = new Date().toISOString().split('T')[0];
                 $('#DOE').val(today);
@@ -1521,6 +1609,311 @@
                     var age = calculateAge(dob);
                     $('#Age').val(age);
                 });
+                console.log("jQuery version:", $.fn.jquery);
+        console.log("jQuery UI:", typeof $.fn.autocomplete);
+
+        if (typeof $.fn.autocomplete !== "function") {
+            console.error("jQuery UI Autocomplete is not loaded.");
+            return;
+        }
+
+
+        // ==========================================
+        // GET PROPERTY VALUE
+        // ==========================================
+
+        function getItemValue(item, fields) {
+
+            if (!item) return "";
+
+            if (typeof fields === "string") {
+                fields = [fields];
+            }
+
+            if (!Array.isArray(fields)) {
+                return "";
+            }
+
+            for (var i = 0; i < fields.length; i++) {
+
+                var fieldName = String(fields[i]).toLowerCase();
+
+                var key = Object.keys(item).find(function (property) {
+                    return property.toLowerCase() === fieldName;
+                });
+
+                if (key &&
+                    item[key] !== null &&
+                    item[key] !== undefined &&
+                    item[key] !== "") {
+
+                    return item[key];
+                }
+            }
+
+            return "";
+        }
+
+
+        // ==========================================
+        // COMMON AUTOCOMPLETE FUNCTION
+        // ==========================================
+
+        function setupAutocomplete(selector, url, displayFields, callback) {
+
+            $(selector).each(function () {
+
+                var $input = $(this);
+
+                // Prevent duplicate initialization
+                if ($input.hasClass("ui-autocomplete-input")) {
+                    $input.autocomplete("destroy");
+                }
+
+                $input.autocomplete({
+
+                    minLength: 1,
+                    delay: 200,
+                    appendTo: "body",
+
+                    source: function (request, response) {
+
+                        $.ajax({
+
+                            url: url,
+                            type: "POST",
+                            dataType: "json",
+
+                            data: {
+                                prefix: request.term
+                            },
+
+                            success: function (data) {
+
+                                console.log("Fetched data:", selector, data);
+
+                                if (!Array.isArray(data)) {
+                                    console.error("Invalid response:", data);
+                                    response([]);
+                                    return;
+                                }
+
+                                var suggestions = $.map(data, function (item) {
+
+                                    var displayValue = getItemValue(
+                                        item,
+                                        displayFields
+                                    );
+
+                                    // Fallback display properties
+                                    if (!displayValue) {
+                                        displayValue = getItemValue(
+                                            item,
+                                            ["label", "val", "value", "name"]
+                                        );
+                                    }
+
+                                    if (!displayValue) {
+                                        console.warn(
+                                            "Display value not found:",
+                                            selector,
+                                            item
+                                        );
+                                        return null;
+                                    }
+
+                                    return {
+                                        label: String(displayValue),
+                                        value: String(displayValue),
+                                        original: item
+                                    };
+                                });
+
+                                console.log(
+                                    "Autocomplete suggestions:",
+                                    selector,
+                                    suggestions
+                                );
+
+                                response(suggestions);
+                            },
+
+                            error: function (xhr, status, error) {
+
+                                console.error("Autocomplete AJAX error:", {
+                                    selector: selector,
+                                    status: xhr.status,
+                                    error: error,
+                                    response: xhr.responseText
+                                });
+
+                                response([]);
+                            }
+                        });
+                    },
+
+                    select: function (event, ui) {
+
+                        var selectedItem = ui.item.original;
+
+                        console.log(
+                            "Selected item:",
+                            selector,
+                            selectedItem
+                        );
+
+                        if (callback) {
+                            callback(selectedItem);
+                        }
+                    }
+                });
+            });
+        }
+
+
+        // ==========================================
+        // 1. PRIMARY INSURANCE
+        // ==========================================
+
+        setupAutocomplete(
+            "#prime_cmpname",
+            '@Url.Action("InsCoAutoComplete", "AutoComplete")',
+            ["cmpname", "label", "val", "value"],
+            function (item) {
+
+                $("#prime_cmpname").val(
+                    getItemValue(item, ["cmpname", "label", "val", "value"])
+                );
+
+                $("#prime_address").val(
+                    getItemValue(item, ["address1"])
+                );
+
+                $("#prime_phone").val(
+                    getItemValue(item, ["telephone"])
+                );
+
+                console.log("Primary Insurance selected:", item);
+            }
+        );
+
+
+        // ==========================================
+        // 2. SECONDARY INSURANCE
+        // ==========================================
+
+        setupAutocomplete(
+            "#sec_cmpname",
+            '@Url.Action("InsCoAutoComplete", "AutoComplete")',
+            ["cmpname", "label", "val", "value"],
+            function (item) {
+
+                $("#sec_cmpname").val(
+                    getItemValue(item, ["cmpname", "label", "val", "value"])
+                );
+
+                $("#sec_address").val(
+                    getItemValue(item, ["address1"])
+                );
+
+                $("#sec_phone").val(
+                    getItemValue(item, ["telephone"])
+                );
+
+                console.log("Secondary Insurance selected:", item);
+            }
+        );
+
+
+        // ==========================================
+        // 3. ATTORNEY
+        // ==========================================
+
+        setupAutocomplete(
+            "#attory_name",
+            '@Url.Action("AttornyAutoComplete", "AutoComplete")',
+            ["attorney"],
+            function (item) {
+
+                $("#attory_name").val(
+                    item.attorney || ""
+                );
+
+                $("#attory_email").val(
+                    item.emailId || ""
+                );
+
+                $("#attory_phone").val(
+                    item.contactNo || ""
+                );
+
+                $("#Paralegal").val(
+                    item.paralegal || ""
+                );
+
+                console.log("Attorney selected:", item);
+            }
+        );
+
+
+        // ==========================================
+        // 4. ADJUSTER
+        // ==========================================
+
+        setupAutocomplete(
+            "#adj_name",
+            '@Url.Action("AdjusterAutoComplete", "AutoComplete")',
+            ["adjuster"],
+            function (item) {
+
+                $("#adj_name").val(
+                    item.adjuster || ""
+                );
+
+                $("#adj_email").val(
+                    item.emailaddress || ""
+                );
+
+                $("#adj_phone").val(
+                    item.telephone || ""
+                );
+
+                $("#adj_fax_no").val(
+                    item.fax || item.faxno || ""
+                );
+
+                console.log("Adjuster selected:", item);
+            }
+        );
+
+
+        // ==========================================
+        // 5. GLOBAL AUTOCOMPLETE
+        // ==========================================
+
+        $(".globalauto").each(function () {
+
+            var element = this;
+
+            if (!element.id) {
+                console.warn("Global autocomplete input has no ID:", element);
+                return;
+            }
+
+            setupAutocomplete(
+                element,
+                '@Url.Action("GlobalAutoComplete", "AutoComplete")',
+                ["key", "label", "val", "value"],
+                function (item) {
+
+                    $(element).val(
+                        getItemValue(item, ["key", "label", "val", "value"])
+                    );
+
+                    console.log("Global autocomplete selected:", item);
+                }
+            );
+        });
             });
 
             function fnExportDOC() {

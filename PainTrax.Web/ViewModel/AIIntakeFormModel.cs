@@ -2,6 +2,52 @@
 {
     public class AIIntakeFormModel
     {
+        public string Address { get; set; }
+        public string City { get; set; }
+        public string state { get; set; }
+        public string Zip { get; set; }
+        public string home_ph { get; set; }
+        public string mobile { get; set; }
+        public string email { get; set; }
+        public string vaccinated { get; set; }
+        public string ssn { get; set; }
+        public string mc { get; set; }
+        public string mc_details { get; set; }
+
+        // primary Insuance
+        public string prime_cmpname { get; set; }
+        public string prime_address { get; set; }
+        public string prime_phone { get; set; }
+        public string prime_claim_no { get; set; }
+        public string prime_policy_no { get; set; }
+        public string prime_WCB_group { get; set; }
+
+        // Secondary Insuance
+        public string sec_cmpname { get; set; }
+        public string sec_address { get; set; }
+        public string sec_phone { get; set; }
+        public string sec_claim_no { get; set; }
+        public string sec_policy_no { get; set; }
+        public string sec_WCB_group { get; set; }
+
+        // Employer Details
+        public string emp_name { get; set; }
+        public string emp_address { get; set; }
+        public string emp_phone { get; set; }
+        public string emp_fax_no { get; set; }
+
+        // Attorney Details
+        public string attory_name { get; set; }
+        public string attory_phone { get; set; }
+        public string attory_email { get; set; }
+        public string? Paralegal { get; set; }
+
+
+        // Adjuster Details
+        public string adj_name { get; set; }
+        public string adj_phone { get; set; }
+        public string adj_email { get; set; }
+        public string adj_fax_no { get; set; }
         public string Id { get; set; }
         public string FN { get; set; }
         public string LN { get; set; }
