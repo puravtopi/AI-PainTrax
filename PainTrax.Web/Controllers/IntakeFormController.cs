@@ -794,6 +794,7 @@ namespace PainTrax.Web.Controllers
 
             }
             ViewBag.locList = lst;
+            ViewBag.stateList = _commonservices.GetState(cmpid.Value);
             var providers = _userService.GetProviders(cmpid.Value);
             List<SelectListItem> lstp = new List<SelectListItem>();
             //int providerid = HttpContext.Session.GetInt32(SessionKeys.SessionSelectedProviderId).Value;
