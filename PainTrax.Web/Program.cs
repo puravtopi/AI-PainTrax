@@ -10,7 +10,8 @@ using PainTrax.Web.AzureServices;
 
 
 var builder = WebApplication.CreateBuilder(args);
-
+// Add this line with your other service registrations:
+builder.Services.AddHttpContextAccessor();
 
 
 builder.Logging.ClearProviders();

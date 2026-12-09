@@ -1053,7 +1053,7 @@
 
                     var link = document.createElement('a');
                     link.href = window.URL.createObjectURL(blob);
-                    link.download = lname + "," + fname + "_Demo.pdf";
+                    link.download = lname + ", " + fname + "_Demo.pdf";
                     link.click();
                 })
                 .catch(error => {

@@ -1066,9 +1066,9 @@ namespace PainTrax.Web.Controllers
                     if (clientcode == "bhfpc" || clientcode == "ipmc" || clientcode == "imnpfhpc")
                     {
                         peContent = reportHelper.GetPE(model, path);
-                        dtrContent = reportHelper.GetDTR(model, path);
-                        sensoryContent = reportHelper.GetSensory(model, path);
-                        mmstContent = reportHelper.GetMMST(model, path);
+                        dtrContent = reportHelper.GetDTR(model, path, HttpContext.Session);
+                        sensoryContent = reportHelper.GetSensory(model, path, HttpContext.Session);
+                        mmstContent = reportHelper.GetMMST(model, path, HttpContext.Session);
                         ccContent = reportHelper.GetCC(model);
                         recommadation = reportHelper.GenerateRecommandation(model);
                         socialHistory = reportHelper.GenerateSocialHistory(model);
@@ -1746,9 +1746,9 @@ namespace PainTrax.Web.Controllers
                     if (clientcode == "bhfpc" || clientcode == "ipmc" || clientcode == "imnpfhpc")
                     {
                         peContent = reportHelper.GetPE(model, path);
-                        dtrContent = reportHelper.GetDTR(model, path);
-                        sensoryContent = reportHelper.GetSensory(model, path);
-                        mmstContent = reportHelper.GetMMST(model, path);
+                        dtrContent = reportHelper.GetDTR(model, path, HttpContext.Session);
+                        sensoryContent = reportHelper.GetSensory(model, path, HttpContext.Session);
+                        mmstContent = reportHelper.GetMMST(model, path, HttpContext.Session);
                         ccContent = reportHelper.GetCC(model);
                         recommadation = reportHelper.GenerateRecommandation(model);
                         socialHistory = reportHelper.GenerateSocialHistory(model);

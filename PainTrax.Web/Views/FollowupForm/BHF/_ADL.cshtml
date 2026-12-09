@@ -221,6 +221,7 @@
         table.querySelectorAll('input[type="text"]').forEach(function (input) {
             input.value = '';
         });
+        updatePreview();
     }
         function uncheckRadio(radio) {
         if (radio.dataset.wasChecked === "true") {

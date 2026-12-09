@@ -454,9 +454,9 @@ namespace PainTrax.Web.Controllers
                     HttpContext.Session.GetString(SessionKeys.SessionCmpClientId).ToLower() == "ipmc")
                 {
                     peContent = reportHelper.GetPE(model, path);
-                    dtrContent = reportHelper.GetDTR(model, path);
-                    sensoryContent = reportHelper.GetSensory(model, path);
-                    mmstContent = reportHelper.GetMMST(model, path);
+                    dtrContent = reportHelper.GetDTR(model, path, HttpContext.Session);
+                    sensoryContent = reportHelper.GetSensory(model, path, HttpContext.Session);
+                    mmstContent = reportHelper.GetMMST(model, path, HttpContext.Session);
                     ccContent = reportHelper.GetCC(model);
                 }
                 else

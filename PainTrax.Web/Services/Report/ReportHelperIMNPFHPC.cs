@@ -1921,7 +1921,7 @@ namespace PainTrax.Web.Services.Report
             return pe;
         }
 
-        public string GetDTR(AIIntakeFormModel model, string path)
+        public string GetDTR(AIIntakeFormModel model, string path, ISession session)
         {
             try
             {
@@ -2028,7 +2028,7 @@ namespace PainTrax.Web.Services.Report
 
         }
 
-        public string GetSensory(AIIntakeFormModel model, string path)
+        public string GetSensory(AIIntakeFormModel model, string path, ISession session)
         {
             string strSE = "";
 
@@ -2155,7 +2155,7 @@ namespace PainTrax.Web.Services.Report
 
         }
 
-        public string GetMMST(AIIntakeFormModel model, string path = "")
+        public string GetMMST(AIIntakeFormModel model, string path = "", ISession session=null)
         {
 
             var templateDir = Path.Combine(path, "templates");

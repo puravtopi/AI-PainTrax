@@ -85,12 +85,9 @@
         <input type="radio" name="InjuryType" value="WC">
         <span class="select-btn">WC</span>
     </label>
-
-  
-
-    @*   <label>
-        <input type="radio" name="InjuryType" value="PI">
-        <span class="select-btn">PI</span>
+   @*  <label>
+        <input type="radio" name="InjuryType" value="CI">
+        <span class="select-btn">CI</span>
     </label> *@
     <label>
         <input type="radio" name="InjuryType" value="LIEN">
@@ -229,7 +226,7 @@
         let patientIntakeId = $(this).data("intakeid");
         let providerId= $(this).data("providerid");
         let accidentType= $(this).data("accidenttype");
-        
+
         $("#PatientName").val(patientName);
         $("#PatientIEId").val(patientIEId);
         $("#PatientId").val(patientId);
@@ -267,7 +264,7 @@
             url: url,
             type: 'GET',
             success: function (res) {
-                
+
                 selected=[];
                 $('#bodyPartLinks').text('');
 

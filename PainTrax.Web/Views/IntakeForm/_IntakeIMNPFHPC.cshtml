@@ -86,8 +86,8 @@
                                 @if (ViewBag.IntakeType != "p")
                                 {
                                     <button type="button"
-                                    class="btn btn-secondary"
-                                    onclick="window.location.href='@Url.Action("Index", "Visit")'">
+                                            class="btn btn-secondary"
+                                            onclick="window.location.href='@Url.Action("Index", "Visit")'">
                                         <i class="bi bi-house-door-fill"></i> Home
                                     </button>
                                 }
@@ -238,12 +238,9 @@
                                                     <input type="radio" name="InjuryType" value="WC">
                                                     <span class="select-btn">WC</span>
                                                 </label>
-
-
-
-                                                @*  <label>
-                                                    <input type="radio" name="InjuryType" value="PI">
-                                                    <span class="select-btn">PI</span>
+                                                @* <label>
+                                                    <input type="radio" name="InjuryType" value="CI">
+                                                    <span class="select-btn">CI</span>
                                                 </label> *@
                                                 <label>
                                                     <input type="radio" name="InjuryType" value="LIEN">
@@ -689,7 +686,9 @@
 
 
                                                             <label><input type="checkbox" class="chkMulti" name="LowBackRadiates" value="buttock"> <span class="select-btn">buttock</span></label>
+                                                            <label><input type="checkbox" class="chkMulti" name="LowBackRadiates" value="hip"> <span class="select-btn">hip</span></label>
                                                             <label><input type="checkbox" class="chkMulti" name="LowBackRadiates" value="thigh"> <span class="select-btn">thigh</span></label>
+                                                            <label><input type="checkbox" class="chkMulti" name="LowBackRadiates" value="knee"> <span class="select-btn">knee</span></label>
                                                             <label><input type="checkbox" class="chkMulti" name="LowBackRadiates" value="ankle"> <span class="select-btn">ankle</span></label>
                                                             <label><input type="checkbox" class="chkMulti" name="LowBackRadiates" value="toes"> <span class="select-btn">toes</span></label>
                                                         </div>
@@ -1565,7 +1564,7 @@
                                                                     <td style="width:10%;">ROM</td>
                                                                     <td style="width:15%;">Flex</td>
                                                                     <td style="width:15%;">Ext</td>
-                                                                   @*  <td style="width:15%;">L Rot</td>
+                                                                    @*  <td style="width:15%;">L Rot</td>
                                                                     <td style="width:15%;">R Rot</td> *@
                                                                     <td style="width:15%;">L Lat bend</td>
                                                                     <td style="width:15%;">R Lat bend</td>
@@ -1629,7 +1628,7 @@
                                                                             30
                                                                         </label>
                                                                     </td>
-                                                                   @*  <td>
+                                                                    @*  <td>
 
                                                                         <label>
                                                                             80
@@ -2035,7 +2034,7 @@
                                                     <div class="select-group">
                                                         Medication Rx:
                                                         @* <label><input type="checkbox" class="chkMulti" name="MedicationRx" value="MedicationRx"> Medication Rx:</label> *@                                                
-                                                        <label><input type="checkbox" class="chkMulti" name="PlanMedication" value="Ibuprofen"><span class="select-btn"> Ibuprofen 600 mg</span></label>
+                                                            <label><input type="checkbox" class="chkMulti" name="PlanMedication" value="Ibuprofen"><span class="select-btn"> Ibuprofen 600 mg</span></label>
                                                         <label><input type="checkbox" class="chkMulti" name="PlanMedication" value=" lidocainetopical"> <span class="select-btn"> lidocaine 5% topical</span></label>
                                                         <label><input type="checkbox" class="chkMulti" name="PlanMedication" value="cyclobenzaprine"><span class="select-btn"> cyclobenzaprine 10 mg</span></label>
 
@@ -2079,7 +2078,7 @@
                                                 <label><input type="checkbox" class="chkMulti" name="PlanNCV" value="UEs"> UEs</label>
                                                 <label><input type="checkbox" class="chkMulti" name="PlanNCV" value="LEs"> LEs</label> *@                                                
 
-                                                   </div>
+                                                       </div>
                                                     <div class="select-group">
 
                                                         <label><input type="checkbox" class="chkMulti" name="PlanUTPI" value="CTPI"> <span class="select-btn">CTPI</span></label>
@@ -3183,7 +3182,7 @@
                 // cleaned=cleaned.replace(/"/g, '\\"');
 
                 //
-                
+
                 var decode= decodeHtml(val);
                 var data = safeParse(decode);
 

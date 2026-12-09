@@ -34,9 +34,9 @@ namespace PainTrax.Web.Services.Report
         // Physical Exam (PE) & AI Content
         string GetCC(AIIntakeFormModel model);
         string GetPE(AIIntakeFormModel model, string path);
-        string GetDTR(AIIntakeFormModel model, string path);
-        string GetSensory(AIIntakeFormModel model, string path);
-        string GetMMST(AIIntakeFormModel model, string path = "");
+        string GetDTR(AIIntakeFormModel model, string path, ISession session);
+        string GetSensory(AIIntakeFormModel model, string path, ISession session);
+        string GetMMST(AIIntakeFormModel model, string path = "", ISession session=null);
         string GetOtherROM(string NeckFFROM, string NeckFFLeft, string NeckFFRight, string NeckExt, string NeckExtLeft, string NeckExtRight, string path);
 
         // History
