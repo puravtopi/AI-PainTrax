@@ -23,6 +23,7 @@ namespace PainTrax.Web.Helper
         private readonly VisitTypeService _visitTypeService = new VisitTypeService();
         private readonly ProSXServices _proSXServices = new ProSXServices();
         private readonly DiagcodesService _diagcodesService = new DiagcodesService();
+        private readonly InscosService _inscosservices = new InscosService();
 
         public List<SelectListItem> GetDesignation(int cmp_id)
         {
@@ -273,6 +274,32 @@ namespace PainTrax.Web.Helper
                 {
                     Text = item.state_name + "-" + item.fullname,
                     Value = item.state_name
+                });
+            }
+
+            return list;
+        }
+        public List<SelectListItem> GetInscom(int cmp_id)
+        {
+            // string cnd = " and cmp_id=" + cmp_id;
+            string cnd = " and cmp_id=" + cmp_id;
+            var data = _inscosservices.GetAll(cnd);
+            var list = new List<SelectListItem>();
+
+
+            list.Add(new SelectListItem
+            {
+                Text = "--Select InsCom--",
+                Value = ""
+            });
+
+
+            foreach (var item in data)
+            {
+                list.Add(new SelectListItem
+                {
+                    Text = item.cmpname ,
+                    Value = item.id.ToString(),
                 });
             }
 

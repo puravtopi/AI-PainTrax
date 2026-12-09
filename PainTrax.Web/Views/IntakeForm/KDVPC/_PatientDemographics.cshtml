@@ -47,7 +47,48 @@
 <p>
     <b>Insurance Details</b>
     <br />
+
     Insurance Co.
+
+    <select id="prime_cmpname"
+            required
+            name="prime_cmpname"
+            asp-items="@ViewBag.inscomlst"
+            class="form-select d-inline w-auto"
+            style="width:200px !important">
+
+       @*  <option value="">-- Select Insurance --</option> *@
+
+    </select>
+
+    &nbsp;&nbsp;
+
+    Address:
+
+    <input id="prime_address"
+           name="prime_address"
+           class="form-control d-inline"
+           style="width:250px;"
+            />
+
+    &nbsp;&nbsp;
+
+    Phone:
+
+    <input id="prime_phone"
+           name="prime_phone"
+           class="form-control d-inline"
+           style="width:150px;"
+           placeholder="xxx-xxx-xxxx"
+            />
+
+</p>
+@* <p>
+    <b>Insurance Details</b>
+    <br />
+    Insurance Co.
+    <select id="prime_cmpname" required name="prime_cmpname" asp-items="@ViewBag.inscomlst" class="form-select d-inline w-auto" style="width:200px !important"></select>
+    @* Insurance Co.
     <input id="prime_cmpname" name="prime_cmpname" class="form-control d-inline" style="width:150px;" />
     &nbsp;&nbsp;
     Address:
@@ -56,7 +97,7 @@
     Phone:
     <input id="prime_phone" name="prime_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
     &nbsp;&nbsp;
-</p>
+</p> *@
 <p>
     Claim #:
     <input id="prime_claim_no" name="prime_claim_no" class="form-control d-inline" style="width:150px;" />
@@ -71,14 +112,40 @@
     <b>Secondary Insurance Details</b>
     <br />
     Insurance Co.
-    <input id="sec_cmpname" name="sec_cmpname" class="form-control d-inline" style="width:150px;" />
+    <select id="sec_cmpname"
+            name="sec_cmpname"
+            asp-items="@ViewBag.inscomlst"
+            class="form-select d-inline w-auto"
+            style="width:200px !important">
+    </select>
+   @*  <input id="sec_cmpname" name="sec_cmpname" class="form-control d-inline" style="width:150px;" /> *@
     &nbsp;&nbsp;
+
+    Address:
+
+    <input id="sec_address"
+           name="sec_address"
+           class="form-control d-inline"
+           style="width:250px;"
+            />
+
+    &nbsp;&nbsp;
+
+    Phone:
+
+    <input id="sec_phone"
+           name="sec_phone"
+           class="form-control d-inline"
+           style="width:150px;"
+           placeholder="xxx-xxx-xxxx"
+            />
+    @* &nbsp;&nbsp;
     Address:
     <input id="sec_address" name="sec_address" class="form-control d-inline" style="width:250px;" />
     &nbsp;&nbsp;
     Phone:
     <input id="sec_phone" name="sec_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
-    &nbsp;&nbsp;
+    &nbsp;&nbsp; *@
 </p>
 <p>
     Claim #:

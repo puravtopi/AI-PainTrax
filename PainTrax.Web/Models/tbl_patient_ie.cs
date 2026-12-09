@@ -37,5 +37,8 @@ public class tbl_patient_ie{
 	public int? intakeid { get;set;}
 
     public string? procedure_performed { get; set; }
-
+    public string? prime_address { get; set; }
+    public string? prime_phone { get; set; }
+    public string? sec_address { get; set; }
+    public string? sec_phone { get; set; }
 }

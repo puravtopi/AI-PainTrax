@@ -60,6 +60,7 @@
                                         <div class="col-md-8 col-lg-9">
                                             <input type="text" class="form-control" asp-for="uname" autocomplete="off">
                                             <span asp-validation-for="uname" class="text-danger"></span>
+                                            <span id="usernameStatus" style="font-size:13px;"></span>
                                         </div>
                                     </div>
                                     <div class="row mb-3">
@@ -177,6 +178,75 @@
 </main><!-- End #main -->
 @section Scripts {
     <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
+    <script>
+                $(document).ready(function () {
+
+            let typingTimer;
+            let requestNumber = 0;
+
+            $("#uname").on("input", function () {
+
+                clearTimeout(typingTimer);
+
+                let username = $(this).val().trim();
+                let currentRequest = ++requestNumber;
+
+                $("#usernameStatus").text("");
+
+                if (username.length === 0) {
+                    return;
+                }
+
+                typingTimer = setTimeout(function () {
+
+                    $.ajax({
+                        url: '@Url.Action("CheckUsername", "User")',
+                        type: 'GET',
+                        data: { username: username },
+
+                        success: function (response) {
+
+                            // Ignore outdated AJAX responses
+                            if (currentRequest !== requestNumber) {
+                                return;
+                            }
+
+                            if (response.exists) {
+
+                                $("#usernameStatus")
+                                    .text("Username already exists")
+                                    .css("color", "red");
+
+                            }
+                            else {
+
+                                $("#usernameStatus")
+                                    .text("Username available")
+                                    .css("color", "green");
+
+                            }
+                        },
+
+                        error: function () {
+
+                            if (currentRequest !== requestNumber) {
+                                return;
+                            }
+
+                            $("#usernameStatus")
+                                .text("Unable to check username")
+                                .css("color", "red");
+
+                        }
+                    });
+
+                }, 400);
+
+            });
+
+        });
+    </script>
+
     <script>
         document.getElementById("togglePassword").addEventListener("click", function () {
             const passwordField = document.getElementById("password");

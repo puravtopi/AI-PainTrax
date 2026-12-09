@@ -347,7 +347,34 @@ namespace PainTrax.Web.Controllers
 
             return dataTable;
         }
+        [HttpGet]
+        public IActionResult GetInsuranceDetails(int id)
+        {
+            try
+            {
+                var data = _services.GetOne(id);
 
+                if (data == null)
+                {
+                    return Json(new { success = false });
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    address = data.address1,
+                    phone = data.telephone
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Unable to fetch insurance details."
+                });
+            }
+        }
         private int GetColumnIndexFromCellReference(string cellReference)
         {
             if (string.IsNullOrEmpty(cellReference))
