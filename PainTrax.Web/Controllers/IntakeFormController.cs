@@ -51,6 +51,7 @@ namespace PainTrax.Web.Controllers
         private readonly AttorneysService _attorneyservices = new AttorneysService();
         private readonly AadjusterService _aadjusterService = new AadjusterService();
         private readonly EmpService _empService = new EmpService();
+       
 
         private string _apiKey = "";
         #endregion
@@ -80,6 +81,8 @@ namespace PainTrax.Web.Controllers
 
             ViewBag.locList = _commonservices.GetLocations(cmpid.Value);
             ViewBag.stateList = _commonservices.GetState(cmpid.Value);
+            ViewBag.inscomlst = _commonservices.GetInscom(cmpid.Value);
+            
             IntakeForm obj = new IntakeForm();
             return View(obj);
         }
@@ -647,6 +650,7 @@ namespace PainTrax.Web.Controllers
 
             ViewBag.locList = _commonservices.GetLocations(cmpid.Value);
             ViewBag.stateList = _commonservices.GetState(cmpid.Value);
+            ViewBag.inscomlst = _commonservices.GetInscom(cmpid.Value);
             var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "IntakeForm//WR1.xml");
             ViewBag.WR1 = new SelectList(this.GetDropDownList(path, "WR1"), "Name", "Name");
             path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "IntakeForm//WR2.xml");
@@ -795,6 +799,7 @@ namespace PainTrax.Web.Controllers
             }
             ViewBag.locList = lst;
             ViewBag.stateList = _commonservices.GetState(cmpid.Value);
+            ViewBag.inscomlst = _commonservices.GetInscom(cmpid.Value);
             var providers = _userService.GetProviders(cmpid.Value);
             List<SelectListItem> lstp = new List<SelectListItem>();
             //int providerid = HttpContext.Session.GetInt32(SessionKeys.SessionSelectedProviderId).Value;
@@ -1371,7 +1376,12 @@ namespace PainTrax.Web.Controllers
                                     secondary_ins_cmp_id = secinsId,
                                     secondary_policy_no = model.sec_policy_no,
                                     secondary_wcb_group = model.sec_WCB_group,
-                                    state = model.state
+                                    state = model.state,
+                                    prime_address = model.prime_address,
+                                    prime_phone = model.prime_phone,
+                                    sec_address = model.sec_address,
+                                    sec_phone = model.sec_phone
+
                                 };
 
                                 var ie = _ieService.Insert(objIE);

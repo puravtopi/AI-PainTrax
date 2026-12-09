@@ -537,6 +537,53 @@ namespace PainTrax.Web.Controllers
         //    }
         //    return View(data);
         //}
+        [HttpGet]
+        public IActionResult CheckUsername(string username)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(username))
+                {
+                    return Json(new { exists = false });
+                }
+
+                int? cmpId = HttpContext.Session.GetInt32(SessionKeys.SessionCmpId);
+
+                if (cmpId == null)
+                {
+                    return Unauthorized();
+                }
+
+                username = username.Trim();
+
+                // Escape single quotes
+                string safeUsername = username.Replace("'", "''");
+
+                string condition = $" AND cmp_id = {cmpId.Value} AND uname = '{safeUsername}'";
+
+                var users = _services.GetAll(condition);
+
+                bool exists = users.Any();
+
+                return Json(new
+                {
+                    exists = exists,
+                    message = exists
+                        ? "Username already exists"
+                        : "Username available"
+                });
+            }
+            catch (Exception ex)
+            {
+                SaveLog(ex, "CheckUsername");
+
+                return StatusCode(500, new
+                {
+                    exists = false,
+                    message = "Unable to check username. Please try again."
+                });
+            }
+        }
         public IActionResult EditUserProfile()
         {
             var data = new tbl_users();

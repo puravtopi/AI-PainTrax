@@ -274,6 +274,7 @@ namespace PainTrax.Web.Controllers
                 ViewBag.asList = _commonservices.GetAccidenttype(cmpid.Value);
                 ViewBag.stateList = _commonservices.GetState(cmpid.Value);
                 ViewBag.physicianList = _commonservices.GetPhysician(cmpid.Value);
+                ViewBag.inscomlst = _commonservices.GetInscom(cmpid.Value);
 
                 var _defaultdata = _defaultService.GetOneByCompany(cmpid.Value);
 
@@ -1266,7 +1267,11 @@ namespace PainTrax.Web.Controllers
                     state = model.state,
                     physicianid = model.physicianid,
                     alert_note = model.alert_note,
-                    referring_physician = model.referring_physician
+                    referring_physician = model.referring_physician,
+                    prime_address = model.prime_address,
+                    prime_phone = model.prime_phone,
+                    sec_address = model.sec_address,
+                    sec_phone = model.sec_phone
 
                 };
                 int ie = 0;
