@@ -1868,109 +1868,109 @@ namespace PainTrax.Web.Services.Report
 
         public string GetDTR(AIIntakeFormModel model, string path, ISession session)
         {
-            try
+            //try
+            //{
+
+            var templateDir = Path.Combine(path, "templates");
+
+            //var filePath = templateDir + "/" + HttpContext.Session.GetString(SessionKeys.SessionCmpClientId) + "/BHF";
+            var filePath = templateDir + "/BHF/DTR.html";
+
+
+            // 2. Read the entire file content into a string asynchronously
+            string htmlString = System.IO.File.ReadAllText(filePath);
+
+            // 2. Parse HTML
+            var parser = new HtmlParser();
+            var document = parser.ParseDocument(htmlString);
+
+            string UEBodyPart = session.GetString(SessionKeys.SessionUEBodyPart);
+            string LEBodyPart = session.GetString(SessionKeys.SessionLEBodyPart);
+
+            /*string className = "";
+
+            bool isUEPresent = model.Complaints.Any(value =>
             {
+                string sBody = value.Replace("Left", "")
+                                    .Replace("Right", "")
+                                    .Trim();
 
-                var templateDir = Path.Combine(path, "templates");
+                // In C#, you can do a case-insensitive check directly without calling ToLower()
+                return UEBodyPart.Contains(sBody, StringComparison.OrdinalIgnoreCase);
+            });
 
-                //var filePath = templateDir + "/" + HttpContext.Session.GetString(SessionKeys.SessionCmpClientId) + "/BHF";
-                var filePath = templateDir + "/BHF/DTR.html";
-
-
-                // 2. Read the entire file content into a string asynchronously
-                string htmlString = System.IO.File.ReadAllText(filePath);
-
-                // 2. Parse HTML
-                /*var parser = new HtmlParser();
-                var document = parser.ParseDocument(htmlString);
-
-                string UEBodyPart = session.GetString(SessionKeys.SessionUEBodyPart);
-                string LEBodyPart = session.GetString(SessionKeys.SessionLEBodyPart);
-
-                string className = "";
-
-                bool isUEPresent = model.Complaints.Any(value =>
-                {
-                    string sBody = value.Replace("Left", "")
-                                        .Replace("Right", "")
-                                        .Trim();
-
-                    // In C#, you can do a case-insensitive check directly without calling ToLower()
-                    return UEBodyPart.Contains(sBody, StringComparison.OrdinalIgnoreCase);
-                });
-
-                if (!isUEPresent)
-                {
-                    // 3. Select all elements matching the class and remove them
-                    className = "upper"; // Target class
-                    var elements = document.QuerySelectorAll($".{className}");
-
-                    foreach (var element in elements)
-                    {
-                        element.Remove(); // Completely removes the element
-                    }
-                }
-
-                bool isLEPresent = model.Complaints.Any(value =>
-                {
-                    string sBody = value.Replace("Left", "")
-                                        .Replace("Right", "")
-                                        .Trim();
-
-                    // In C#, you can do a case-insensitive check directly without calling ToLower()
-                    return LEBodyPart.Contains(sBody, StringComparison.OrdinalIgnoreCase);
-                });
-
-                if (!isLEPresent)
-                {
-                    // 3. Select all elements matching the class and remove them
-                    className = "lower"; // Target class
-                    var elements = document.QuerySelectorAll($".{className}");
-
-                    foreach (var element in elements)
-                    {
-                        element.Remove(); // Completely removes the element
-                    }
-                }
-
-                if (!isUEPresent && !isLEPresent)
-                {  // 3. Select all elements matching the class and remove them
-                    className = "hidAll"; // Target class
-                    var elements = document.QuerySelectorAll($".{className}");
-
-                    foreach (var element in elements)
-                    {
-                        element.Remove(); // Completely removes the element
-                    }
-
-                }
-
-                // 4. Output the result
-                string modifiedHtml = document.Body.InnerHtml; // or document.DocumentElement.OuterHtml*/
-                string modifiedHtml = htmlString; // or document.DocumentElement.OuterHtml
-
-
-                modifiedHtml = modifiedHtml.Replace("#TricepsLeft", string.IsNullOrEmpty(model.TricepsLeft) ? "2+" : model.TricepsLeft)
-                                              .Replace("#TricepsRight", string.IsNullOrEmpty(model.TricepsRight) ? "2+" : model.TricepsRight)
-                                              .Replace("#BicepsLeft", string.IsNullOrEmpty(model.BicepsLeft) ? "2+" : model.BicepsLeft)
-                                              .Replace("#BicepsRight", string.IsNullOrEmpty(model.BicepsRight) ? "2+" : model.BicepsRight)
-                                              .Replace("#BrachioradialisLeft", string.IsNullOrEmpty(model.BrachioradialisLeft) ? "2+" : model.BrachioradialisLeft)
-                                              .Replace("#BrachioradialisRight", string.IsNullOrEmpty(model.BrachioradialisRight) ? "2+" : model.BrachioradialisRight)
-                                              .Replace("#KneeRELeft", string.IsNullOrEmpty(model.KneeRELeft) ? "2+" : model.KneeRELeft)
-                                              .Replace("#KneeRERight", string.IsNullOrEmpty(model.KneeRERight) ? "2+" : model.KneeRERight)
-                                              .Replace("#AnkleRELeft", string.IsNullOrEmpty(model.AnkleRELeft) ? "2+" : model.AnkleRELeft)
-                                              .Replace("#AnkleRERight", string.IsNullOrEmpty(model.AnkleRERight) ? "2+" : model.AnkleRERight);
-
-                if (!string.IsNullOrEmpty(model.Reflex))
-                    modifiedHtml = "<p>" + model.Reflex + "</p>" + modifiedHtml;
-
-                return modifiedHtml;
-            }
-            catch (Exception ex)
+            if (!isUEPresent)
             {
-                //this.SaveLog(ex, "");
-                return "";
+                // 3. Select all elements matching the class and remove them
+                className = "upper"; // Target class
+                var elements = document.QuerySelectorAll($".{className}");
+
+                foreach (var element in elements)
+                {
+                    element.Remove(); // Completely removes the element
+                }
             }
+
+            bool isLEPresent = model.Complaints.Any(value =>
+            {
+                string sBody = value.Replace("Left", "")
+                                    .Replace("Right", "")
+                                    .Trim();
+
+                // In C#, you can do a case-insensitive check directly without calling ToLower()
+                return LEBodyPart.Contains(sBody, StringComparison.OrdinalIgnoreCase);
+            });
+
+            if (!isLEPresent)
+            {
+                // 3. Select all elements matching the class and remove them
+                className = "lower"; // Target class
+                var elements = document.QuerySelectorAll($".{className}");
+
+                foreach (var element in elements)
+                {
+                    element.Remove(); // Completely removes the element
+                }
+            }
+
+            if (!isUEPresent && !isLEPresent)
+            {  // 3. Select all elements matching the class and remove them
+                className = "hidAll"; // Target class
+                var elements = document.QuerySelectorAll($".{className}");
+
+                foreach (var element in elements)
+                {
+                    element.Remove(); // Completely removes the element
+                }
+
+            }
+
+            // 4. Output the result
+            string modifiedHtml = document.Body.InnerHtml; // or document.DocumentElement.OuterHtml*/
+            string modifiedHtml = htmlString; // or document.DocumentElement.OuterHtml
+
+
+            modifiedHtml = modifiedHtml.Replace("#TricepsLeft", string.IsNullOrEmpty(model.TricepsLeft) ? "2+" : model.TricepsLeft)
+                                          .Replace("#TricepsRight", string.IsNullOrEmpty(model.TricepsRight) ? "2+" : model.TricepsRight)
+                                          .Replace("#BicepsLeft", string.IsNullOrEmpty(model.BicepsLeft) ? "2+" : model.BicepsLeft)
+                                          .Replace("#BicepsRight", string.IsNullOrEmpty(model.BicepsRight) ? "2+" : model.BicepsRight)
+                                          .Replace("#BrachioradialisLeft", string.IsNullOrEmpty(model.BrachioradialisLeft) ? "2+" : model.BrachioradialisLeft)
+                                          .Replace("#BrachioradialisRight", string.IsNullOrEmpty(model.BrachioradialisRight) ? "2+" : model.BrachioradialisRight)
+                                          .Replace("#KneeRELeft", string.IsNullOrEmpty(model.KneeRELeft) ? "2+" : model.KneeRELeft)
+                                          .Replace("#KneeRERight", string.IsNullOrEmpty(model.KneeRERight) ? "2+" : model.KneeRERight)
+                                          .Replace("#AnkleRELeft", string.IsNullOrEmpty(model.AnkleRELeft) ? "2+" : model.AnkleRELeft)
+                                          .Replace("#AnkleRERight", string.IsNullOrEmpty(model.AnkleRERight) ? "2+" : model.AnkleRERight);
+
+            if (!string.IsNullOrEmpty(model.Reflex))
+                modifiedHtml = "<p>" + model.Reflex + "</p>" + modifiedHtml;
+
+            return modifiedHtml;
+            //}
+            //catch (Exception ex)
+            //{
+            //    //this.SaveLog(ex, "");
+            //    return "";
+            //}
 
         }
 
@@ -2109,7 +2109,7 @@ namespace PainTrax.Web.Services.Report
 
         }
 
-        public string GetMMST(AIIntakeFormModel model, string path = "", ISession session=null)
+        public string GetMMST(AIIntakeFormModel model, string path = "", ISession session = null)
         {
 
             try
@@ -3140,7 +3140,7 @@ namespace PainTrax.Web.Services.Report
         {
             if (model == null) return string.Empty;
 
-            var items = new List<(string Activity, string Perform, string Comment,string Difficulty)>
+            var items = new List<(string Activity, string Perform, string Comment, string Difficulty)>
         {
             ("Personal hygiene, grooming, dressing, toileting", model.ADLPersonalHygienePerform, model.ADLPersonalHygieneDifficulty,model.ADLPersonalHygieneDifficultyRadio),
             ("Walking, transferring, ambulating", model.ADLWalkingPerform, model.ADLWalkingDifficulty,model.ADLWalkingDifficultyRadio),
@@ -3173,7 +3173,7 @@ namespace PainTrax.Web.Services.Report
             {
                 strdifficulty = "with difficulty";
             }
-            
+
 
             // 1. When Perform (Yes) is selected
             if (string.Equals(perform, "Yes", StringComparison.OrdinalIgnoreCase))

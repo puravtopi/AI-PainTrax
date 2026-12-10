@@ -292,7 +292,7 @@ namespace PainTrax.Web.Controllers
                 var providers = _userService.GetProviders(cmpid.Value);
                 ViewBag.providerList = providers;
 
-                //ViewBag.insuranceList = _inscosservices.GetAautoComplete("");
+                ViewBag.insuranceList = _inscosservices.GetAautoComplete(" and cmp_id=" + cmpid);
 
                 if (id > 0)
                 {
@@ -1311,7 +1311,7 @@ namespace PainTrax.Web.Controllers
                         DOB = model.dob?.ToString("MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture),
                         DOE = model.dos?.ToString("MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture),
                         DOA = model.doa?.ToString("MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture),
-                        ProviderId= model.providerid
+                        ProviderId = model.providerid
                     };
                     string jsonOutput = System.Text.Json.JsonSerializer.Serialize(patient);
 
@@ -1329,13 +1329,13 @@ namespace PainTrax.Web.Controllers
                         LN = model.lname,
                         LocationId = model.locationid,
                         AccidentType = model.accidentType,
-                       
+
                     };
                     var intakeResult = _intakeService.SaveInitialIntakeAI(initialIntakeAI);
 
                     int intakeId = string.IsNullOrEmpty(intakeResult) ? 0 : Convert.ToInt32(intakeResult);
 
-                   _intakeService.UpdateIntakeId(ie, intakeId);
+                    _intakeService.UpdateIntakeId(ie, intakeId);
                 }
 
                 HttpContext.Session.SetInt32(SessionKeys.SessionIEId, ie);

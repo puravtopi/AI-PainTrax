@@ -193,7 +193,7 @@ namespace PainTrax.Web.Controllers
 
                             tbl_inscos obj = new tbl_inscos()
                             {
-                                cmp_id = 0,
+                                cmp_id = cmpid,
                                 cmpname = (dt.Columns.Contains("InsCo") && dt.Rows[i]["InsCo"] != DBNull.Value ? dt.Rows[i]["InsCo"].ToString() : ""),
                                 address1 = (dt.Columns.Contains("Address1") && dt.Rows[i]["Address1"] != DBNull.Value ? dt.Rows[i]["Address1"].ToString() : ""),
                                 address2 = (dt.Columns.Contains("Address2") && dt.Rows[i]["Address2"] != DBNull.Value ? dt.Rows[i]["Address2"].ToString() : ""),
