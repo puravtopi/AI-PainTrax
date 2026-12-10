@@ -50,16 +50,26 @@
 
     Insurance Co.
 
-    <select id="prime_cmpname"
+    @* <select id="prime_cmpname"
             required
             name="prime_cmpname"
             asp-items="@ViewBag.inscomlst"
             class="form-select d-inline w-auto"
             style="width:200px !important">
 
-       @*  <option value="">-- Select Insurance --</option> *@
+       @*  <option value="">-- Select Insurance --</option>
 
+    </select> *@
+    <select id="prime_cmpid"
+            name="prime_cmpid"
+            asp-items="@ViewBag.inscomlst"
+            class="form-select d-inline w-auto"
+            style="width:200px !important">
     </select>
+
+    <input type="hidden"
+           id="prime_cmpname"
+           name="prime_cmpname" />
 
     &nbsp;&nbsp;
 
@@ -112,13 +122,24 @@
     <b>Secondary Insurance Details</b>
     <br />
     Insurance Co.
-    <select id="sec_cmpname"
+   @*  <select id="sec_cmpname"
             name="sec_cmpname"
             asp-items="@ViewBag.inscomlst"
             class="form-select d-inline w-auto"
             style="width:200px !important">
-    </select>
+    </select> *@
    @*  <input id="sec_cmpname" name="sec_cmpname" class="form-control d-inline" style="width:150px;" /> *@
+    <select id="sec_cmpid"
+            name="sec_cmpid"
+            asp-items="@ViewBag.inscomlst"
+            class="form-select d-inline w-auto"
+            style="width:200px !important">
+    </select>
+
+    <input type="hidden"
+           id="sec_cmpname"
+           name="sec_cmpname" />
+
     &nbsp;&nbsp;
 
     Address:

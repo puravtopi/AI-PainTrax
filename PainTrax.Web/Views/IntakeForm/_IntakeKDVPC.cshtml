@@ -1498,85 +1498,159 @@
     //         $('input[name="IsWorking"]').first().focus();
     //         return false;
     //     }
-    $("#prime_cmpname").change(function () {
+    // PRIMARY INSURANCE
+    $("#prime_cmpid").on("change", function () {
 
         var insuranceId = $(this).val();
 
-        // Clear previous details
+        var insuranceName = $(this)
+            .find("option:selected").text();
+
+        $("#prime_cmpname").val(
+            insuranceId ? insuranceName : ""
+        );
+
         $("#prime_address").val("");
         $("#prime_phone").val("");
 
-        if (!insuranceId) {
-            return;
-        }
+        if (!insuranceId) return;
 
         $.ajax({
             url: '@Url.Action("GetInsuranceDetails", "Inscos")',
-            type: 'GET',
+            type: "GET",
             data: { id: insuranceId },
 
             success: function (response) {
 
                 if (response.success) {
-
-                    $("#prime_address").val(response.address);
-                    $("#prime_phone").val(response.phone);
-
-                }
-                else {
-
-                    $("#prime_address").val("");
-                    $("#prime_phone").val("");
-
+                    $("#prime_address").val(response.address || "");
+                    $("#prime_phone").val(response.phone || "");
                 }
             },
 
             error: function () {
-                alert("Unable to fetch insurance details.");
+                alert("Unable to fetch primary insurance details.");
             }
         });
-
     });
 
-    $("#sec_cmpname").change(function () {
 
-        var secinsuranceId = $(this).val();
+    // SECONDARY INSURANCE
+    $("#sec_cmpid").on("change", function () {
 
-        // Clear previous details
+        var insuranceId = $(this).val();
+
+        var insuranceName = $(this)
+            .find("option:selected").text();
+
+        $("#sec_cmpname").val(
+            insuranceId ? insuranceName : ""
+        );
+
         $("#sec_address").val("");
         $("#sec_phone").val("");
 
-        if (!secinsuranceId) {
-            return;
-        }
+        if (!insuranceId) return;
 
         $.ajax({
             url: '@Url.Action("GetInsuranceDetails", "Inscos")',
-            type: 'GET',
-            data: { id: secinsuranceId },
+            type: "GET",
+            data: { id: insuranceId },
 
             success: function (response) {
 
                 if (response.success) {
-
-                    $("#sec_address").val(response.address);
-                    $("#sec_phone").val(response.phone);
-
-                }
-                else {
-
-                    $("#sec_address").val("");
-                    $("#sec_phone").val("");
-
+                    $("#sec_address").val(response.address || "");
+                    $("#sec_phone").val(response.phone || "");
                 }
             },
 
             error: function () {
-                alert("Unable to fetch insurance details.");
+                alert("Unable to fetch secondary insurance details.");
             }
         });
-
     });
+    // $("#prime_cmpname").change(function () {
+
+    //     var insuranceId = $(this).val();
+
+    //     // Clear previous details
+    //     $("#prime_address").val("");
+    //     $("#prime_phone").val("");
+
+    //     if (!insuranceId) {
+    //         return;
+    //     }
+
+    //     $.ajax({
+    //         url: '@Url.Action("GetInsuranceDetails", "Inscos")',
+    //         type: 'GET',
+    //         data: { id: insuranceId },
+
+    //         success: function (response) {
+
+    //             if (response.success) {
+
+    //                 $("#prime_address").val(response.address);
+    //                 $("#prime_phone").val(response.phone);
+
+    //             }
+    //             else {
+
+    //                 $("#prime_address").val("");
+    //                 $("#prime_phone").val("");
+
+    //             }
+    //         },
+
+    //         error: function () {
+    //             alert("Unable to fetch insurance details.");
+    //         }
+    //     });
+
+    // });
+
+    // $("#sec_cmpname").change(function () {
+
+    //     var secinsuranceId = $(this).val();
+
+    //     // Clear previous details
+    //     $("#sec_address").val("");
+    //     $("#sec_phone").val("");
+
+    //     if (!secinsuranceId) {
+    //         return;
+    //     }
+
+    //     $.ajax({
+    //         url: '@Url.Action("GetInsuranceDetails", "Inscos")',
+    //         type: 'GET',
+    //         data: { id: secinsuranceId },
+
+    //         success: function (response) {
+
+    //             if (response.success) {
+
+    //                 $("#sec_address").val(response.address);
+    //                 $("#sec_phone").val(response.phone);
+
+    //             }
+    //             else {
+
+    //                 $("#sec_address").val("");
+    //                 $("#sec_phone").val("");
+
+    //             }
+    //         },
+
+    //         error: function () {
+    //             alert("Unable to fetch insurance details.");
+    //         }
+    //     });
+
+    // });
+
+
                     $(document).on('change', 'input[name="InjuryType"]', function () {
                          var injuryType = $('input[name="InjuryType"]:checked').val();
                           if (injuryType === "WC") {

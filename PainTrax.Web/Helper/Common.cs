@@ -279,32 +279,60 @@ namespace PainTrax.Web.Helper
 
             return list;
         }
+        //public List<SelectListItem> GetInscom(int cmp_id)
+        //{
+        //    // string cnd = " and cmp_id=" + cmp_id;
+        //    string cnd = " and cmp_id=" + cmp_id;
+        //    var data = _inscosservices.GetAll(cnd);
+        //    var list = new List<SelectListItem>();
+
+
+        //    list.Add(new SelectListItem
+        //    {
+        //        Text = "--Select InsCom--",
+        //        Value = ""
+        //    });
+
+
+        //    foreach (var item in data)
+        //    {
+        //        list.Add(new SelectListItem
+        //        {
+        //            Text = item.cmpname ,
+        //            //Value = item.id.ToString(),
+        //            Value = item.cmpname,
+        //        });
+        //    }
+
+        //    return list;
+        //}
+
         public List<SelectListItem> GetInscom(int cmp_id)
         {
-            // string cnd = " and cmp_id=" + cmp_id;
             string cnd = " and cmp_id=" + cmp_id;
-            var data = _inscosservices.GetAll(cnd);
-            var list = new List<SelectListItem>();
 
+            var data = _inscosservices.GetAll(cnd);
+
+            var list = new List<SelectListItem>();
 
             list.Add(new SelectListItem
             {
-                Text = "--Select InsCom--",
+                Text = "--Select Insurance--",
                 Value = ""
             });
-
 
             foreach (var item in data)
             {
                 list.Add(new SelectListItem
                 {
-                    Text = item.cmpname ,
-                    Value = item.id.ToString(),
+                    Text = item.cmpname,
+                    Value = item.id.ToString()
                 });
             }
 
             return list;
         }
+
         public List<SelectListItem> GetPhysician(int cmp_id)
         {
             string cnd = " and cmp_id=" + cmp_id;

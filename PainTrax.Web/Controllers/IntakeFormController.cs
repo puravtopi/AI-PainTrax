@@ -1199,13 +1199,13 @@ namespace PainTrax.Web.Controllers
                                     if (insdata.Count > 0)
                                     {
                                         objInscos.id = insdata[0].id.Value;
-                                        _inscosservices.Update(objInscos);
+                                        //_inscosservices.Update(objInscos);
                                         priminsId = insdata[0].id.Value;
                                     }
-                                    else
-                                    {
-                                        priminsId = _inscosservices.Insert(objInscos);
-                                    }
+                                    //else
+                                    //{
+                                    //    priminsId = _inscosservices.Insert(objInscos);
+                                    //}
 
                                 }
                                 if (!string.IsNullOrEmpty(model.sec_cmpname))
@@ -1230,13 +1230,13 @@ namespace PainTrax.Web.Controllers
                                     if (insdata.Count > 0)
                                     {
                                         objInscos.id = insdata[0].id.Value;
-                                        _inscosservices.Update(objInscos);
+                                        //_inscosservices.Update(objInscos);
                                         secinsId = insdata[0].id.Value;
                                     }
-                                    else
-                                    {
-                                        secinsId = _inscosservices.Insert(objInscos);
-                                    }
+                                    //else
+                                    //{
+                                    //    secinsId = _inscosservices.Insert(objInscos);
+                                    //}
                                 }
 
                                 if (!string.IsNullOrEmpty(model.attory_name))
