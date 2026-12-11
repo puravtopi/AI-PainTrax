@@ -138,12 +138,12 @@
                                     id="btnTranscribe">
                                         Open Voice Recorder
                                     </button>
-                                    <button type="button" id="btnSuperBill"
+                                   @*  <button type="button" id="btnSuperBill"
                                     class="btn btn-outline-primary"
                                     @(Convert.ToInt32(ViewBag.Id) == 0 ? "disabled" : "")
                                     onclick="DownloadPdf('@ViewBag.Id')">
                                         Super Bill
-                                    </button>
+                                    </button> *@
                                 }
                             </p>
 
@@ -1134,8 +1134,11 @@
         formData["TreatmentIds"] = $("#TreatmentIds").val();
         formData["TreatmentDesc"] = $("#TreatmentDesc").val();
         formData["TreatmentDelimitDesc"] = $("#TreatmentDelimitDesc").val();
-
-        formData["ProviderId"] = $("#ProviderId").val();
+         var prov_id=$("#providerid").val();
+        if(prov_id=="0")
+             prov_id= $("#ProviderId").val();
+        formData["ProviderId"] = prov_id;
+        
         formData["PatientIEId"] = $("#PatientIEId").val();
        
 

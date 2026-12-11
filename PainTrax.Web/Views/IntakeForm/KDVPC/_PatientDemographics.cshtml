@@ -24,9 +24,9 @@
     <input id="email" name="email" class="form-control d-inline" style="width:200px;" />
     &nbsp;&nbsp;
     Vaccinated:
-    <select id="vaccinated" name="vaccinated" class="form-select d-inline w-auto" style="width:60px !important">
+    <select id="vaccinated" name="vaccinated" class="form-select d-inline w-auto" style="width:60px !important">       
         <option value="true">Yes</option>
-        <option value="false">No</option>
+        <option value="false" selected>No</option>
     </select>
    
     &nbsp;&nbsp;
@@ -36,7 +36,7 @@
     MC:   
     <select id="mc" name="mc" class="form-select d-inline w-auto" style="width:60px !important">
         <option value="Yes">Yes</option>
-        <option value="No">No</option>
+        <option value="No" selected>No</option>
     </select>
 
 </p>
@@ -64,7 +64,7 @@
             name="prime_cmpid"
             asp-items="@ViewBag.inscomlst"
             class="form-select d-inline w-auto"
-            style="width:200px !important">
+            style="width:400px !important">
     </select>
 
     <input type="hidden"
@@ -78,12 +78,12 @@
     <input id="prime_address"
            name="prime_address"
            class="form-control d-inline"
-           style="width:250px;"
+           style="width:300px;"
             />
 
     &nbsp;&nbsp;
 
-    Phone:
+    Ph:
 
     <input id="prime_phone"
            name="prime_phone"
@@ -110,7 +110,7 @@
 </p> *@
 <p>
     Claim #:
-    <input id="prime_claim_no" name="prime_claim_no" class="form-control d-inline" style="width:150px;" />
+    <input id="prime_claim_no" name="prime_claim_no" class="form-control d-inline" style="width:350px;" />
     &nbsp;&nbsp;
     Policy #:
     <input id="prime_policy_no" name="prime_policy_no" class="form-control d-inline" style="width:150px;" />
@@ -133,7 +133,7 @@
             name="sec_cmpid"
             asp-items="@ViewBag.inscomlst"
             class="form-select d-inline w-auto"
-            style="width:200px !important">
+            style="width:400px !important">
     </select>
 
     <input type="hidden"
@@ -147,12 +147,12 @@
     <input id="sec_address"
            name="sec_address"
            class="form-control d-inline"
-           style="width:250px;"
+           style="width:300px;"
             />
 
     &nbsp;&nbsp;
 
-    Phone:
+    Ph:
 
     <input id="sec_phone"
            name="sec_phone"
@@ -170,7 +170,7 @@
 </p>
 <p>
     Claim #:
-    <input id="sec_claim_no" name="sec_claim_no" class="form-control d-inline" style="width:150px;" />
+    <input id="sec_claim_no" name="sec_claim_no" class="form-control d-inline" style="width:350px;" />
     &nbsp;&nbsp;
     Policy #:
     <input id="sec_policy_no" name="sec_policy_no" class="form-control d-inline" style="width:150px;" />
@@ -181,31 +181,32 @@
 <p>
     <b>Employer Details</b>
     <br />
-    Employer Name
-    <input id="emp_name" name="emp_name" class="form-control d-inline" style="width:150px;" />
+    Name
+    <input id="emp_name" name="emp_name" class="form-control d-inline" style="width:350px;" />
     &nbsp;&nbsp;
-    Employer Address:
-    <input id="emp_address" name="emp_address" class="form-control d-inline" style="width:250px;" />
-    &nbsp;&nbsp;
-    Employer Phone:
-    <input id="emp_phone" name="emp_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
-    &nbsp;&nbsp;
+    Address:
+    <input id="emp_address" name="emp_address" class="form-control d-inline" style="width:350px;" />
+    
+    
 </p>
 <p>
-    Employer Fax:
+    Ph:
+    <input id="emp_phone" name="emp_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
+    &nbsp;&nbsp;
+    Fax:
     <input id="emp_fax_no" name="emp_fax_no" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
     
 </p>
 <p>
     <b>Attorney Details</b>
     <br />
-    Attorney Name
-    <input id="attory_name" name="attory_name" class="form-control d-inline" style="width:150px;" />
+    Name
+    <input id="attory_name" name="attory_name" class="form-control d-inline" style="width:250px;" />
     &nbsp;&nbsp;
-    Attorney Ph:
+    Ph:
     <input id="attory_phone" name="attory_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
     &nbsp;&nbsp;
-    Attorney Email
+    Email
     <input id="attory_email" type="email" name="attory_email" class="form-control d-inline" style="width:150px;" />
     &nbsp;&nbsp;
     Paralegal
@@ -215,16 +216,16 @@
 <p>
     <b>Adjuster  Details</b>
     <br />
-    Adjuster  Name
-    <input id="adj_name" name="adj_name" class="form-control d-inline" style="width:150px;" />
+    Name
+    <input id="adj_name" name="adj_name" class="form-control d-inline" style="width:250px;" />
     &nbsp;&nbsp;
-    Adjuster  Ph:
+    Ph:
     <input id="adj_phone" name="adj_phone" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
     &nbsp;&nbsp;
-    Adjuster  Email
+    Email
     <input id="adj_email" type="email" name="adj_email" class="form-control d-inline" style="width:150px;" />
     &nbsp;&nbsp;
-    Adjuster  Fax
+    Fax
     <input id="adj_fax_no" name="adj_fax_no" class="form-control d-inline" style="width:150px;" placeholder="xxx-xxx-xxxx" />
     &nbsp;&nbsp;
 </p>
