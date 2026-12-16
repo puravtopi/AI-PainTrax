@@ -2632,11 +2632,15 @@ namespace PainTrax.Web.Services.Report
 
             // 10. Physical Therapy Duration
             // Uses PhysicalTherapyDuration if provided; otherwise estimates from DOA to DOE/Today
-            string ptDuration = !string.IsNullOrWhiteSpace(model.PhysicalTherapyDuration)
-                ? model.PhysicalTherapyDuration.Trim()
+
+            if (model.PT?.Equals("Yes", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                string ptDuration = !string.IsNullOrWhiteSpace(model.PTFreq)
+                ? model.PTFreq.Trim()
                 : EstimateWeeksOrMonths(string.IsNullOrEmpty(model.DOA) ? null : Convert.ToDateTime(model.DOA), Convert.ToDateTime(model.DOE));
 
-            sb.Append($"The patient has been undergoing physical therapy for the past {ptDuration}. ");
+                sb.Append($"The patient has been undergoing physical therapy for the past {ptDuration}. ");
+            }
 
             // 11. Closing Evaluation Scope
             sb.Append($"My evaluation is limited to {bodyPartsText} injury sustained in the accident of {doaText}.");
@@ -3360,6 +3364,16 @@ namespace PainTrax.Web.Services.Report
                 symbol = "-";
 
             return numberPart + symbol;
+        }
+
+        public string GenerateInjectionFUNote(AIIntakeFormModel model)
+        {
+            throw new NotImplementedException();
+        }
+
+        public string GenerateNormalFUNote(AIIntakeFormModel model)
+        {
+            throw new NotImplementedException();
         }
 
         #endregion

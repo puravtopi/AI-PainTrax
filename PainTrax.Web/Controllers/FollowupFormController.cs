@@ -505,7 +505,15 @@ namespace PainTrax.Web.Controllers
                     InjuryType = model.InjuryType;
 
 
+                string appt_reason = "";
 
+                if (!string.IsNullOrEmpty(model.FUType))
+                {
+                    if (model.FUType.ToLower() == "post injection fu")
+                        appt_reason = reportHelper.GenerateInjectionFUNote(model);
+                    else if (model.FUType.ToLower() == "normal fu")
+                        appt_reason = reportHelper.GenerateNormalFUNote(model);
+                }
 
                 int lFUId = 0;
 
@@ -525,7 +533,7 @@ namespace PainTrax.Web.Controllers
                         location_id = string.IsNullOrEmpty(model.LocationId) ? null : Convert.ToInt32(model.LocationId),
                         provider_id = string.IsNullOrEmpty(model.ProviderId) ? null : Convert.ToInt32(model.ProviderId),
                         accident_type = model.AccidentType,
-                        
+
                     };
 
                     var fuData = _ieService.GetLastFU(objFU.patientIE_ID.Value, "FU");
@@ -578,7 +586,7 @@ namespace PainTrax.Web.Controllers
                         {
                         }
 
-                        _ieService.UpdateBodyPartFromIntakeFU(string.Join(",", model.Complaints), newFU);
+                        _ieService.UpdateBodyPartFromIntakeFU(string.Join(",", model.Complaints), newFU, appt_reason);
 
                         try
                         {
@@ -599,7 +607,7 @@ namespace PainTrax.Web.Controllers
                         try
                         {
                             var follwup = HttpContext.Session.GetString(SessionKeys.SessionFUDate);
-                            _forwardServices.GetOneOther(objFU.patientIE_ID.Value, cmpid.Value, newFU,objFU.patient_id.Value, lFUId, follwup);
+                            _forwardServices.GetOneOther(objFU.patientIE_ID.Value, cmpid.Value, newFU, objFU.patient_id.Value, lFUId, follwup);
                         }
                         catch (Exception ex)
                         {
@@ -689,7 +697,7 @@ namespace PainTrax.Web.Controllers
                     // _ieService.UpdateFromIntake(objIE);
                     _ieService.UpdateFromIntakeFU(objIE);
                     _ieService.UpdateCompensationFU(objIE);
-                    _ieService.UpdateBodyPartFromIntakeFU(string.Join(",", model.Complaints), lFUId);
+                    _ieService.UpdateBodyPartFromIntakeFU(string.Join(",", model.Complaints), lFUId,appt_reason);
                     newFU = lFUId;
 
                     var objOther = new tbl_fu_other()
@@ -757,8 +765,8 @@ namespace PainTrax.Web.Controllers
 
                 _fuservices.UpdatePage2Intake(objP2);
 
-           
-             
+
+
 
 
             }

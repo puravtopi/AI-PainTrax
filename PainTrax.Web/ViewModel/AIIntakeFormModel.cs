@@ -1136,7 +1136,38 @@
         public string? TxtAlcohol { get; set; }
 
 
+        public string? StatusPost { get; set; }
+        public string? Reported { get; set; }
+        public string? SymptomsImprov { get; set; }
+        public string? During { get; set; }
 
+        public List<string> Radicularsymptoms { get; set; } = new List<string>();
+        public List<string> RadicularPecentage { get; set; } = new List<string>();
+        public string? RadicularSys { get; set; }
+
+        public List<string> VASpainscores { get; set; } = new List<string>();
+        public List<string> VASPecentage { get; set; } = new List<string>();
+        public string? txtVASPecentage { get; set; }
+
+        // Binds both clinical PostInjection checkboxes and PT/Chiro/Acupuncture
+        public List<string> PostInjection { get; set; } = new List<string>();
+
+        public string? InjectionSymptomsBaseline { get; set; }
+        public string? PatientDoing { get; set; }
+        public string? PostInjectionOther { get; set; }
+        public string? FUType { get; set; }
+
+        public string? StatusPostNormal { get; set; }
+        public string? SymptomPercent { get; set; }
+        public string? SymptomImprovementFor { get; set; }
+        public string? SymptomsBaseline { get; set; }
+        public string? RadicularStatus { get; set; }
+
+        public List<string> NormalFUCheck { get; set; } = new List<string>();
+        public List<string> TherapyType { get; set; } = new List<string>();
+
+        public string? TherapyFreq { get; set; }
+        public string? NormalFUOther { get; set; }
     }
 }
 

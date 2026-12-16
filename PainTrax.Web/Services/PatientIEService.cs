@@ -235,13 +235,14 @@ public class PatientIEService : ParentService
         Execute(cm);
     }
 
-    public void UpdateBodyPartFromIntakeFU(string bodypart, int id)
+    public void UpdateBodyPartFromIntakeFU(string bodypart, int id,string appReason)
     {
         DataTable dt = new DataTable();
-        MySqlCommand cm = new MySqlCommand("CALL sp_UpdateBodParts(@BodyPart,@Id) ", conn);
+        MySqlCommand cm = new MySqlCommand("CALL sp_UpdateBodParts(@BodyPart,@Id,@appReason) ", conn);
 
         cm.Parameters.AddWithValue("@BodyPart", bodypart);
         cm.Parameters.AddWithValue("@Id", id);
+        cm.Parameters.AddWithValue("@appReason", appReason);
         var datalist = ConvertDataTable<int>(GetData(cm)).FirstOrDefault();
     }
 

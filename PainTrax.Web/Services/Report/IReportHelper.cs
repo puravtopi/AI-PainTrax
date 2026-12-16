@@ -31,6 +31,10 @@ namespace PainTrax.Web.Services.Report
         string LeftWristCC(AIIntakeFormModel modal);
         string GenerateOther(string PainScale, List<string> PainTypes, string title);
 
+        string GenerateInjectionFUNote(AIIntakeFormModel model);
+
+        string GenerateNormalFUNote(AIIntakeFormModel model);
+
         // Physical Exam (PE) & AI Content
         string GetCC(AIIntakeFormModel model);
         string GetPE(AIIntakeFormModel model, string path);

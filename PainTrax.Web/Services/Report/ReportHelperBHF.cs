@@ -406,7 +406,6 @@ namespace PainTrax.Web.Services.Report
             return string.Join(" ", sentences);
         }
 
-
         private string FormatList(IEnumerable<string> items)
         {
             var list = items?.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
@@ -641,6 +640,242 @@ namespace PainTrax.Web.Services.Report
 
             return string.Join(", ", items.Take(items.Count - 1)) + " and " + items.Last();
         }
+
+        private readonly HashSet<string> TherapyTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "PT", "Chiro", "Acupuncture"
+        };
+
+        public string GenerateInjectionFUNote(AIIntakeFormModel model)
+        {
+            if (model == null) return string.Empty;
+
+            var parts = new List<string>();
+
+            // 1. StatusPost
+            if (!string.IsNullOrWhiteSpace(model.StatusPost))
+            {
+                parts.Add(FormatSentence($"The patient is status post {model.StatusPost}"));
+            }
+
+            // 2. Reported (%) & SymptomsImprov (duration)
+            if (!string.IsNullOrWhiteSpace(model.Reported) || !string.IsNullOrWhiteSpace(model.SymptomsImprov))
+            {
+                var sb = new StringBuilder("Patient reports");
+                if (!string.IsNullOrWhiteSpace(model.Reported))
+                    sb.Append($" {model.Reported.Trim()}%");
+
+                sb.Append(" symptom improvement");
+
+                if (!string.IsNullOrWhiteSpace(model.SymptomsImprov))
+                    sb.Append($" for {model.SymptomsImprov.Trim()}");
+
+                parts.Add(FormatSentence(sb.ToString()));
+            }
+
+            // 3. InjectionSymptomsBaseline ("have" / "have not")
+            if (!string.IsNullOrWhiteSpace(model.InjectionSymptomsBaseline))
+            {
+                parts.Add($"Patient symptoms {model.InjectionSymptomsBaseline.Trim()} returned to baseline.");
+            }
+
+            // 4. Optional "During" period prefix
+            var duringPrefix = !string.IsNullOrWhiteSpace(model.During)
+                ? $"During that {model.During.Trim()} period patient reported: "
+                : string.Empty;
+
+            // 5. Radicularsymptoms + RadicularPecentage + RadicularSys
+            var radicularSymptoms = model.Radicularsymptoms?
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim().TrimEnd('.'))
+                .ToList() ?? new List<string>();
+
+            var radicularPercentages = model.RadicularPecentage?
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .ToList() ?? new List<string>();
+
+            if (radicularSymptoms.Any())
+            {
+                var sb = new StringBuilder();
+                if (!string.IsNullOrEmpty(duringPrefix))
+                {
+                    sb.Append(duringPrefix);
+                    duringPrefix = string.Empty;
+                }
+
+                sb.Append(string.Join(", ", radicularSymptoms));
+
+                if (radicularPercentages.Any() && !string.IsNullOrWhiteSpace(model.RadicularSys))
+                {
+                    sb.Append($" {string.Join(" ", radicularPercentages)} {model.RadicularSys.Trim()}%");
+                }
+
+                parts.Add(FormatSentence(sb.ToString()));
+            }
+
+            // 6. VASpainscores + VASPecentage + txtVASPecentage
+            var vasPainScores = model.VASpainscores?
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim().TrimEnd('.'))
+                .ToList() ?? new List<string>();
+
+            var vasPercentages = model.VASPecentage?
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .ToList() ?? new List<string>();
+
+            if (vasPainScores.Any())
+            {
+                var sb = new StringBuilder();
+                if (!string.IsNullOrEmpty(duringPrefix))
+                {
+                    sb.Append(duringPrefix);
+                    duringPrefix = string.Empty;
+                }
+
+                sb.Append(string.Join(", ", vasPainScores));
+
+                if (vasPercentages.Any() && !string.IsNullOrWhiteSpace(model.txtVASPecentage))
+                {
+                    sb.Append($" {string.Join(" ", vasPercentages)} {model.txtVASPecentage.Trim()}%");
+                }
+
+                parts.Add(FormatSentence(sb.ToString()));
+            }
+
+            // 7. PostInjection checkboxes (clinical items)
+            var postInjectionList = model.PostInjection ?? new List<string>();
+
+            foreach (var item in postInjectionList.Where(x => !string.IsNullOrWhiteSpace(x) && !TherapyTypes.Contains(x.Trim())))
+            {
+                var text = !string.IsNullOrEmpty(duringPrefix)
+                    ? $"{duringPrefix}{item.Trim()}"
+                    : item.Trim();
+
+                duringPrefix = string.Empty;
+                parts.Add(FormatSentence(text));
+            }
+
+            // 8. PostInjectionOther (textarea)
+            if (!string.IsNullOrWhiteSpace(model.PostInjectionOther))
+            {
+                parts.Add(FormatSentence(model.PostInjectionOther));
+            }
+
+            // 9. PT / Chiro / Acupuncture + PatientDoing
+            var therapies = postInjectionList
+                .Where(x => !string.IsNullOrWhiteSpace(x) && TherapyTypes.Contains(x.Trim()))
+                .Select(x => x.Trim())
+                .ToList();
+
+            if (therapies.Any() || !string.IsNullOrWhiteSpace(model.PatientDoing))
+            {
+                var sb = new StringBuilder("The patient is doing");
+
+                if (therapies.Any())
+                    sb.Append($" {string.Join("/", therapies)}");
+
+                if (!string.IsNullOrWhiteSpace(model.PatientDoing))
+                    sb.Append($" {model.PatientDoing.Trim()}x a week");
+
+                parts.Add(FormatSentence(sb.ToString()));
+            }
+
+            return string.Join(" ", parts);
+        }
+
+        private string FormatSentence(string text)
+        {
+            text = text.Trim();
+            return text.EndsWith(".") || text.EndsWith("!") || text.EndsWith("?")
+                ? text
+                : $"{text}.";
+        }
+
+        public string GenerateNormalFUNote(AIIntakeFormModel model)
+        {
+            if (model == null) return string.Empty;
+
+            var parts = new List<string>();
+
+            // 1. StatusPostNormal
+            if (!string.IsNullOrWhiteSpace(model.StatusPostNormal))
+            {
+                parts.Add(FormatSentence($"The patient is status post {model.StatusPostNormal}"));
+            }
+
+            // 2. SymptomPercent & SymptomImprovementFor
+            if (!string.IsNullOrWhiteSpace(model.SymptomPercent) || !string.IsNullOrWhiteSpace(model.SymptomImprovementFor))
+            {
+                var sb = new StringBuilder("Patient reports");
+                if (!string.IsNullOrWhiteSpace(model.SymptomPercent))
+                    sb.Append($" {model.SymptomPercent.Trim()}%");
+
+                sb.Append(" symptom improvement");
+
+                if (!string.IsNullOrWhiteSpace(model.SymptomImprovementFor))
+                    sb.Append($" for {model.SymptomImprovementFor.Trim()}");
+
+                parts.Add(FormatSentence(sb.ToString()));
+            }
+
+            // 3. SymptomsBaseline ("have" / "have not")
+            if (!string.IsNullOrWhiteSpace(model.SymptomsBaseline))
+            {
+                parts.Add($"Patient symptoms {model.SymptomsBaseline.Trim()} returned to baseline.");
+            }
+
+            // 4. RadicularStatus ("improved" / "unchanged")
+            if (!string.IsNullOrWhiteSpace(model.RadicularStatus))
+            {
+                var status = model.RadicularStatus.Trim();
+                var radicularSentence = status.Equals("improved", StringComparison.OrdinalIgnoreCase)
+                    ? "Patient reports radicular symptoms have improved."
+                    : status.Equals("unchanged", StringComparison.OrdinalIgnoreCase)
+                        ? "Patient reports radicular symptoms are unchanged."
+                        : $"Patient reports radicular symptoms {status}.";
+
+                parts.Add(radicularSentence);
+            }
+
+            // 5. NormalFUCheck checkboxes (uses exact model values)
+            if (model.NormalFUCheck != null)
+            {
+                foreach (var item in model.NormalFUCheck.Where(x => !string.IsNullOrWhiteSpace(x)))
+                {
+                    parts.Add(FormatSentence(item));
+                }
+            }
+
+            // 6. TherapyType + TherapyFreq (only added if selected/entered)
+            var therapies = model.TherapyType?
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .ToList() ?? new List<string>();
+
+            if (therapies.Any() || !string.IsNullOrWhiteSpace(model.TherapyFreq))
+            {
+                var sb = new StringBuilder("The patient is doing");
+
+                if (therapies.Any())
+                    sb.Append($" {string.Join("/", therapies)}");
+
+                if (!string.IsNullOrWhiteSpace(model.TherapyFreq))
+                    sb.Append($" {model.TherapyFreq.Trim()}x/week");
+
+                parts.Add(FormatSentence(sb.ToString()));
+            }
+
+            // 7. NormalFUOther (textarea)
+            if (!string.IsNullOrWhiteSpace(model.NormalFUOther))
+            {
+                parts.Add(FormatSentence(model.NormalFUOther));
+            }
+
+            return string.Join(" ", parts);
+        }
+
 
         #region Lowback
 
@@ -1881,11 +2116,11 @@ namespace PainTrax.Web.Services.Report
             string htmlString = System.IO.File.ReadAllText(filePath);
 
             // 2. Parse HTML
-            var parser = new HtmlParser();
-            var document = parser.ParseDocument(htmlString);
+            //var parser = new HtmlParser();
+            //var document = parser.ParseDocument(htmlString);
 
-            string UEBodyPart = session.GetString(SessionKeys.SessionUEBodyPart);
-            string LEBodyPart = session.GetString(SessionKeys.SessionLEBodyPart);
+            //string UEBodyPart = session.GetString(SessionKeys.SessionUEBodyPart);
+            //string LEBodyPart = session.GetString(SessionKeys.SessionLEBodyPart);
 
             /*string className = "";
 

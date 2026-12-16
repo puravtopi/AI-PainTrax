@@ -337,9 +337,9 @@ namespace PainTrax.Web.Controllers
 
                         if (primaryCmp != null)
                         {
-                            obj.prime_cmpname = primaryCmp.cmpname;
-                            obj.prime_address = primaryCmp.address1;
-                            obj.prime_phone = primaryCmp.telephone;
+                            obj.prime_cmpname = primaryCmp.id.ToString();
+                            obj.prime_address = string.IsNullOrEmpty(ieData.prime_address) ? primaryCmp.address1 : ieData.prime_address;
+                            obj.prime_phone = string.IsNullOrEmpty(ieData.prime_phone) ? primaryCmp.telephone : ieData.prime_phone;
                         }
                     }
 
@@ -349,9 +349,9 @@ namespace PainTrax.Web.Controllers
 
                         if (secondaryCmp != null)
                         {
-                            obj.sec_cmpname = secondaryCmp.cmpname;
-                            obj.sec_address = secondaryCmp.address1;
-                            obj.sec_phone = secondaryCmp.telephone;
+                            obj.sec_cmpname = secondaryCmp.id.ToString();
+                            obj.sec_address = string.IsNullOrEmpty(ieData.sec_address) ? secondaryCmp.address1 : ieData.sec_address;
+                            obj.sec_phone = string.IsNullOrEmpty(ieData.sec_phone) ? secondaryCmp.telephone : ieData.sec_phone;
                         }
                     }
 
