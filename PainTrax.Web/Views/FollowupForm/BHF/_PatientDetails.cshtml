@@ -335,6 +335,16 @@
                 var today = new Date().toISOString().split('T')[0];
                 $('#DOE').val(today);
                 $('input.pain-level').val('');
+
+                $('input[name="IsWorking"]').prop('checked', false);
+                $('#DisabilityPercentage').val('');
+                $('#divInjectionFU').find('input:text, textarea').val('');
+                $('#divInjectionFU').find('input:checkbox, input:radio').prop('checked', false);
+                $('#divInjectionFU').find('select').prop('selectedIndex', 0);
+                $('#divNormalFU').find('input:text, textarea').val('');
+                $('#divNormalFU').find('input:checkbox, input:radio').prop('checked', false);
+                $('#divNormalFU').find('select').prop('selectedIndex', 0);
+                $('input[name="RadiatingNeckPain"], input[name="RadiatingLowerbackPain"]').val('');
                 $('#pdfLoader').hide();
                 // $('input[name="InjuryType"]').prop('checked', false);
             },

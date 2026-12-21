@@ -1168,6 +1168,9 @@
 
         public string? TherapyFreq { get; set; }
         public string? NormalFUOther { get; set; }
+
+        public string? RadiatingNeckPain { get; set; }
+        public string? RadiatingLowerbackPain { get; set; }
     }
 }
 

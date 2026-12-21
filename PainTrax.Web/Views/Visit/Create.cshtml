@@ -419,7 +419,7 @@
                                                         </label>
                                                         <div class="col-sm-4">
                                                            @*  <input class="form-control" type="text" asp-for="prime_cmpname"> *@
-                                                             <select asp-for="prime_cmpname" name="prime_cmpname" style="width:100% !important" class="form-select searchable-dropdown">
+                                                            <select asp-for="prime_cmpname" name="prime_cmpname" style="width:100% !important" class="form-select searchable-dropdown">
                                                             <option value="">-- Select ---</option>
                                                             @foreach (var item in ViewBag.insuranceList)
                                                             {
@@ -1246,10 +1246,10 @@
 
         })
 
-        // $('.searchable-dropdown').select2({
-        //     placeholder: "-- Select ---",
-        //     allowClear: true
-        // });
+        $('.searchable-dropdown').select2({
+            placeholder: "-- Select ---",
+            allowClear: true
+        });
     });
 
     $('#borderedTab a').on('click', function (e) {

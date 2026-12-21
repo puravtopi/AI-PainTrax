@@ -64,5 +64,7 @@ namespace PainTrax.Web.Services.Report
 
         // Utility
         string CapitalizeFirstLetter(string input);
+
+        string GenerateRadiatingPainNote(string RadiatingNeckPain, string RadiatingLowerbackPain);
     }
 }

@@ -513,6 +513,8 @@ namespace PainTrax.Web.Controllers
                         appt_reason = reportHelper.GenerateInjectionFUNote(model);
                     else if (model.FUType.ToLower() == "normal fu")
                         appt_reason = reportHelper.GenerateNormalFUNote(model);
+
+                    appt_reason = appt_reason + reportHelper.GenerateRadiatingPainNote(model.RadiatingNeckPain, model.RadiatingLowerbackPain);
                 }
 
                 int lFUId = 0;
@@ -697,7 +699,7 @@ namespace PainTrax.Web.Controllers
                     // _ieService.UpdateFromIntake(objIE);
                     _ieService.UpdateFromIntakeFU(objIE);
                     _ieService.UpdateCompensationFU(objIE);
-                    _ieService.UpdateBodyPartFromIntakeFU(string.Join(",", model.Complaints), lFUId,appt_reason);
+                    _ieService.UpdateBodyPartFromIntakeFU(string.Join(",", model.Complaints), lFUId, appt_reason);
                     newFU = lFUId;
 
                     var objOther = new tbl_fu_other()

@@ -157,6 +157,10 @@ public class PatientIEService : ParentService
 		updated_date=CURDATE(),
         accident_type=@accident_type,
         physicianid=@physicianid,
+        prime_address=@prime_address,
+        prime_phone=@prime_phone,
+        sec_address=@sec_address,
+        sec_phone=@sec_phone,
 		is_active=@is_active		where id=@id", conn);
         cm.Parameters.AddWithValue("@id", data.id);
         cm.Parameters.AddWithValue("@patient_id", data.patient_id);
@@ -180,7 +184,10 @@ public class PatientIEService : ParentService
         cm.Parameters.AddWithValue("@ins_note", data.ins_note);
         cm.Parameters.AddWithValue("@alert_note", data.alert_note);
         cm.Parameters.AddWithValue("@updated_by", data.updated_by);
-
+        cm.Parameters.AddWithValue("@prime_address", data.prime_address);
+        cm.Parameters.AddWithValue("@prime_phone", data.prime_phone);
+        cm.Parameters.AddWithValue("@sec_address", data.sec_address);
+        cm.Parameters.AddWithValue("@sec_phone", data.sec_phone);
         cm.Parameters.AddWithValue("@is_active", data.is_active);
         cm.Parameters.AddWithValue("@referring_physician", data.referring_physician);
         cm.Parameters.AddWithValue("@accident_type", data.accident_type);
@@ -270,6 +277,10 @@ public class PatientIEService : ParentService
 		secondary_wcb_group=@secondary_wcb_group,
         updated_by=@updated_by,
 		updated_date=@updated_date,
+        prime_address=@prime_address,
+        prime_phone=@prime_phone,
+        sec_address=@sec_address,
+        sec_phone=@sec_phone,
 		is_active=@is_active		where id=@id", conn);
         cm.Parameters.AddWithValue("@id", data.id);
         cm.Parameters.AddWithValue("@patient_id", data.patient_id);
@@ -294,6 +305,10 @@ public class PatientIEService : ParentService
         cm.Parameters.AddWithValue("@updated_by", data.updated_by);
         cm.Parameters.AddWithValue("@updated_date", data.updated_date);
         cm.Parameters.AddWithValue("@is_active", data.is_active);
+        cm.Parameters.AddWithValue("@prime_address", data.prime_address);
+        cm.Parameters.AddWithValue("@prime_phone", data.prime_phone);
+        cm.Parameters.AddWithValue("@sec_address", data.sec_address);
+        cm.Parameters.AddWithValue("@sec_phone", data.sec_phone);
         //cm.Parameters.AddWithValue("@referring_physician", data.referring_physician);
         cm.Parameters.AddWithValue("@physicianid", data.physicianid);
         Execute(cm);
