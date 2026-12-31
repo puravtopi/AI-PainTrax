@@ -2116,13 +2116,13 @@ namespace PainTrax.Web.Services.Report
             string htmlString = System.IO.File.ReadAllText(filePath);
 
             // 2. Parse HTML
-            //var parser = new HtmlParser();
-            //var document = parser.ParseDocument(htmlString);
+            var parser = new HtmlParser();
+            var document = parser.ParseDocument(htmlString);
 
-            //string UEBodyPart = session.GetString(SessionKeys.SessionUEBodyPart);
-            //string LEBodyPart = session.GetString(SessionKeys.SessionLEBodyPart);
+            string UEBodyPart = session.GetString(SessionKeys.SessionUEBodyPart);
+            string LEBodyPart = session.GetString(SessionKeys.SessionLEBodyPart);
 
-            /*string className = "";
+            string className = "";
 
             bool isUEPresent = model.Complaints.Any(value =>
             {
@@ -2181,8 +2181,8 @@ namespace PainTrax.Web.Services.Report
             }
 
             // 4. Output the result
-            string modifiedHtml = document.Body.InnerHtml; // or document.DocumentElement.OuterHtml*/
-            string modifiedHtml = htmlString; // or document.DocumentElement.OuterHtml
+            string modifiedHtml = document.Body.InnerHtml; // or document.DocumentElement.OuterHtml
+            //string modifiedHtml = htmlString; // or document.DocumentElement.OuterHtml
 
 
             modifiedHtml = modifiedHtml.Replace("#TricepsLeft", string.IsNullOrEmpty(model.TricepsLeft) ? "2+" : model.TricepsLeft)
@@ -2239,7 +2239,7 @@ namespace PainTrax.Web.Services.Report
                 string htmlString = System.IO.File.ReadAllText(filePath);
 
                 // 2. Parse HTML
-                /*var parser = new HtmlParser();
+                var parser = new HtmlParser();
                 var document = parser.ParseDocument(htmlString);
 
                 string UEBodyPart = session.GetString(SessionKeys.SessionUEBodyPart);
@@ -2305,7 +2305,7 @@ namespace PainTrax.Web.Services.Report
 
                 // 4. Output the result
                 string modifiedHtml = document.Body.InnerHtml;
-                htmlString = modifiedHtml;*/
+                htmlString = modifiedHtml;
 
                 htmlString = htmlString.Replace("#UpperShoulderLeft", string.IsNullOrEmpty(model.UpperShoulderLeft) ? "Normal" : model.UpperShoulderLeft)
                                               .Replace("#UpperShoulderRight", string.IsNullOrEmpty(model.UpperShoulderRight) ? "Normal" : model.UpperShoulderRight)
@@ -2359,73 +2359,73 @@ namespace PainTrax.Web.Services.Report
                 string htmlString = System.IO.File.ReadAllText(filePath);
 
                 //// 2. Parse HTML
-                /* var parser = new HtmlParser();
-                 var document = parser.ParseDocument(htmlString);
+                var parser = new HtmlParser();
+                var document = parser.ParseDocument(htmlString);
 
-                 string UEBodyPart = session.GetString(SessionKeys.SessionUEBodyPart);
-                 string LEBodyPart = session.GetString(SessionKeys.SessionLEBodyPart);
+                string UEBodyPart = session.GetString(SessionKeys.SessionUEBodyPart);
+                string LEBodyPart = session.GetString(SessionKeys.SessionLEBodyPart);
 
-                 string className = "";
+                string className = "";
 
-                 bool isUEPresent = model.Complaints.Any(value =>
-                 {
-                     string sBody = value.Replace("Left", "")
-                                         .Replace("Right", "")
-                                         .Trim();
+                bool isUEPresent = model.Complaints.Any(value =>
+                {
+                    string sBody = value.Replace("Left", "")
+                                        .Replace("Right", "")
+                                        .Trim();
 
-                     // In C#, you can do a case-insensitive check directly without calling ToLower()
-                     return UEBodyPart.Contains(sBody, StringComparison.OrdinalIgnoreCase);
-                 });
+                    // In C#, you can do a case-insensitive check directly without calling ToLower()
+                    return UEBodyPart.Contains(sBody, StringComparison.OrdinalIgnoreCase);
+                });
 
-                 if (!isUEPresent)
-                 {
-                     // 3. Select all elements matching the class and remove them
-                     className = "upper"; // Target class
-                     var elements = document.QuerySelectorAll($".{className}");
+                if (!isUEPresent)
+                {
+                    // 3. Select all elements matching the class and remove them
+                    className = "upper"; // Target class
+                    var elements = document.QuerySelectorAll($".{className}");
 
-                     foreach (var element in elements)
-                     {
-                         element.Remove(); // Completely removes the element
-                     }
-                 }
+                    foreach (var element in elements)
+                    {
+                        element.Remove(); // Completely removes the element
+                    }
+                }
 
-                 bool isLEPresent = model.Complaints.Any(value =>
-                 {
-                     string sBody = value.Replace("Left", "")
-                                         .Replace("Right", "")
-                                         .Trim();
+                bool isLEPresent = model.Complaints.Any(value =>
+                {
+                    string sBody = value.Replace("Left", "")
+                                        .Replace("Right", "")
+                                        .Trim();
 
-                     // In C#, you can do a case-insensitive check directly without calling ToLower()
-                     return LEBodyPart.Contains(sBody, StringComparison.OrdinalIgnoreCase);
-                 });
+                    // In C#, you can do a case-insensitive check directly without calling ToLower()
+                    return LEBodyPart.Contains(sBody, StringComparison.OrdinalIgnoreCase);
+                });
 
-                 if (!isLEPresent)
-                 {
-                     // 3. Select all elements matching the class and remove them
-                     className = "lower"; // Target class
-                     var elements = document.QuerySelectorAll($".{className}");
+                if (!isLEPresent)
+                {
+                    // 3. Select all elements matching the class and remove them
+                    className = "lower"; // Target class
+                    var elements = document.QuerySelectorAll($".{className}");
 
-                     foreach (var element in elements)
-                     {
-                         element.Remove(); // Completely removes the element
-                     }
-                 }
+                    foreach (var element in elements)
+                    {
+                        element.Remove(); // Completely removes the element
+                    }
+                }
 
-                 if (!isUEPresent && !isLEPresent)
-                 {  // 3. Select all elements matching the class and remove them
-                     className = "hidAll"; // Target class
-                     var elements = document.QuerySelectorAll($".{className}");
+                if (!isUEPresent && !isLEPresent)
+                {  // 3. Select all elements matching the class and remove them
+                    className = "hidAll"; // Target class
+                    var elements = document.QuerySelectorAll($".{className}");
 
-                     foreach (var element in elements)
-                     {
-                         element.Remove(); // Completely removes the element
-                     }
+                    foreach (var element in elements)
+                    {
+                        element.Remove(); // Completely removes the element
+                    }
 
-                 }
+                }
 
-                 // 4. Output the result
-                 string modifiedHtml = document.Body.InnerHtml;
-                 htmlString = modifiedHtml;*/
+                // 4. Output the result
+                string modifiedHtml = document.Body.InnerHtml;
+                htmlString = modifiedHtml;
 
                 htmlString = htmlString.Replace("#ShoulderAbductionLeft", string.IsNullOrEmpty(model.ShoulderAbductionLeft) ? "5" : model.ShoulderAbductionLeft)
                                               .Replace("#ShoulderAbductionRight", string.IsNullOrEmpty(model.ShoulderAbductionRight) ? "5" : model.ShoulderAbductionRight)
@@ -3716,6 +3716,24 @@ namespace PainTrax.Web.Services.Report
         }
 
         #endregion
+
+        public  string GenerateRadiatingPainNote(string RadiatingNeckPain,string RadiatingLowerbackPain)
+        {
+           
+            var parts = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(RadiatingNeckPain))
+            {
+                parts.Add($"Patient reports radiating neck pain with radicular symptoms to {RadiatingNeckPain.Trim()} nerve root distribution.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(RadiatingLowerbackPain))
+            {
+                parts.Add($"Patient reports radiating lower back pain with radicular symptoms to {RadiatingLowerbackPain.Trim()} nerve root distribution.");
+            }
+
+            return string.Join(" ", parts);
+        }
 
     }
 }

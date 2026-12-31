@@ -3378,5 +3378,23 @@ namespace PainTrax.Web.Services.Report
 
         #endregion
 
+        public string GenerateRadiatingPainNote(string RadiatingNeckPain, string RadiatingLowerbackPain)
+        {
+
+            var parts = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(RadiatingNeckPain))
+            {
+                parts.Add($"Patient reports radiating neck pain with radicular symptoms to {RadiatingNeckPain.Trim()} nerve root distribution.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(RadiatingLowerbackPain))
+            {
+                parts.Add($"Patient reports radiating lower back pain with radicular symptoms to {RadiatingLowerbackPain.Trim()} nerve root distribution.");
+            }
+
+            return string.Join(" ", parts);
+        }
+
     }
 }

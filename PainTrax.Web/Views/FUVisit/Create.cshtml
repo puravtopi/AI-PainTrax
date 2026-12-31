@@ -428,14 +428,14 @@
                                                             Insurance Co.
                                                         </label>
                                                         <div class="col-sm-4">
-                                                            <input class="form-control" type="text" asp-for="prime_cmpname">
-                                                           @*  <select asp-for="prime_cmpname" name="prime_cmpname" class="form-select">
+                                                         @*    <input class="form-control" type="text" asp-for="prime_cmpname"> *@
+                                                            <select asp-for="prime_cmpname" name="prime_cmpname" style="width:100% !important" class="form-select searchable-dropdown">
                                                                 <option value="">-- Select ---</option>
                                                                 @foreach (var item in ViewBag.insuranceList)
                                                                 {
-                                                                    <option value="@item.cmpname">@item.cmpname</option>
+                                                                    <option value="@item.ival">@item.label</option>
                                                                 }
-                                                            </select> *@
+                                                            </select>
                                                         </div>
                                                         <label for="inputNumber" class="col-sm-2 col-form-label">
                                                             Address.
@@ -493,14 +493,14 @@
                                                             Insurance Co.
                                                         </label>
                                                         <div class="col-sm-4">
-                                                            <input class="form-control" type="text" asp-for="sec_cmpname">
-                                                            @* <select asp-for="sec_cmpname" name="sec_cmpname" class="form-select">
+                                                         @*    <input class="form-control" type="text" asp-for="sec_cmpname"> *@
+                                                            <select asp-for="sec_cmpname" name="sec_cmpname" style="width:100%!important;" class="form-select searchable-dropdown">
                                                                 <option value="">-- Select ---</option>
                                                                 @foreach (var item in ViewBag.insuranceList)
                                                                 {
-                                                                    <option value="@item.cmpname">@item.cmpname</option>
+                                                                    <option value="@item.ival">@item.label</option>
                                                                 }
-                                                            </select> *@
+                                                            </select>
                                                         </div>
                                                         <label for="inputNumber" class="col-sm-2 col-form-label">
                                                             Address.
@@ -1321,6 +1321,11 @@
             }
         })
 
+        $('.searchable-dropdown').select2({
+            placeholder: "-- Select ---",
+            allowClear: true
+        });
+
     });
 
     $('#borderedTab a').on('click', function (e) {
@@ -1686,38 +1691,38 @@
         //     }
         // });
 
-        $("#prime_cmpname").autocomplete({
-            source: function (request, response) {
+        // $("#prime_cmpname").autocomplete({
+        //     source: function (request, response) {
 
-                var url = "@Url.Action("InsCoAutoComplete", "AutoComplete")";
+        //         var url = "@Url.Action("InsCoAutoComplete", "AutoComplete")";
 
-                $.ajax({
-                    url: url,
-                    data: { "prefix": request.term },
-                    type: "POST",
-                    success: function (data) {
-                        response($.map(data, function (item) {
-                            return item;
-                        }))
-                    },
-                    error: function (response) {
-                        alert(response.responseText);
-                    },
-                    failure: function (response) {
-                        alert(response.responseText);
-                    }
-                });
-            },
-            select: function (e, i) {
-                var item = i.item;
+        //         $.ajax({
+        //             url: url,
+        //             data: { "prefix": request.term },
+        //             type: "POST",
+        //             success: function (data) {
+        //                 response($.map(data, function (item) {
+        //                     return item;
+        //                 }))
+        //             },
+        //             error: function (response) {
+        //                 alert(response.responseText);
+        //             },
+        //             failure: function (response) {
+        //                 alert(response.responseText);
+        //             }
+        //         });
+        //     },
+        //     select: function (e, i) {
+        //         var item = i.item;
 
-                $("#prime_address").val(item.address1)
-                $("#prime_phone").val(item.telephone)
+        //         $("#prime_address").val(item.address1)
+        //         $("#prime_phone").val(item.telephone)
 
 
-            },
-            minLength: 1
-        });
+        //     },
+        //     minLength: 1
+        // });
 
         // $("#sec_cmpname").change(function () {
         //     var companyName = $(this).val();
@@ -1741,39 +1746,39 @@
         //     }
         // });
 
-        $("#sec_cmpname").autocomplete({
-            source: function (request, response) {
+        // $("#sec_cmpname").autocomplete({
+        //     source: function (request, response) {
 
-                var url = "@Url.Action("InsCoAutoComplete", "AutoComplete")";
+        //         var url = "@Url.Action("InsCoAutoComplete", "AutoComplete")";
 
-                $.ajax({
-                    url: url,
-                    data: { "prefix": request.term },
-                    type: "POST",
-                    success: function (data) {
-                        response($.map(data, function (item) {
+        //         $.ajax({
+        //             url: url,
+        //             data: { "prefix": request.term },
+        //             type: "POST",
+        //             success: function (data) {
+        //                 response($.map(data, function (item) {
 
-                            return item;
-                        }))
-                    },
-                    error: function (response) {
-                        alert(response.responseText);
-                    },
-                    failure: function (response) {
-                        alert(response.responseText);
-                    }
-                });
-            },
-            select: function (e, i) {
-                var item = i.item;
+        //                     return item;
+        //                 }))
+        //             },
+        //             error: function (response) {
+        //                 alert(response.responseText);
+        //             },
+        //             failure: function (response) {
+        //                 alert(response.responseText);
+        //             }
+        //         });
+        //     },
+        //     select: function (e, i) {
+        //         var item = i.item;
 
-                $("#sec_address").val(item.address1)
-                $("#sec_phone").val(item.telephone)
+        //         $("#sec_address").val(item.address1)
+        //         $("#sec_phone").val(item.telephone)
 
 
-            },
-            minLength: 1
-        });
+        //     },
+        //     minLength: 1
+        // });
 
         $("#attory_name").autocomplete({
             source: function (request, response) {

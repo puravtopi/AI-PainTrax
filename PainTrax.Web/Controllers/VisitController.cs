@@ -395,144 +395,6 @@ namespace PainTrax.Web.Controllers
                         }
                     }
 
-                    //var page1Data = _ieService.GetOnePage1(id);
-
-                    //if (page1Data != null)
-                    //{
-                    //    obj.Page1 = page1Data;
-
-                    //    //if (!string.IsNullOrEmpty(dataPOC.strCCDesc))
-                    //    //    obj.Page1.cc = obj.Page1.cc + "<p>" + dataPOC.strCCDesc + "</p>";
-
-                    //    //if (!string.IsNullOrEmpty(dataPOC.strPEDesc))
-                    //    //    obj.Page1.pe = obj.Page1.pe + "<p>" + dataPOC.strPEDesc + "</p>";
-
-                    //    //if (!string.IsNullOrEmpty(dataPOC.strADesc))
-                    //    //    obj.Page1.assessment = obj.Page1.assessment + "<p>" + dataPOC.strADesc + "</p>";
-
-                    //    ViewBag.Assessment = page1Data.assessment;
-
-                    //    string daignoLink = "";
-                    //    if (!string.IsNullOrEmpty(page1Data.bodypart))
-                    //    {
-                    //        for (int i = 0; i < page1Data.bodypart.Split(',').Length; i++)
-                    //        {
-                    //            var linkbody = page1Data.bodypart.Split(',')[i].Replace(" ", "_");
-                    //            daignoLink += "<a href='javascript:void(0)' onclick=openDaignoModel('" + linkbody + "')>" + page1Data.bodypart.Split(',')[i] + "</a><br/>";
-                    //        }
-
-                    //    }
-                    //    ViewBag.DaignoLink = daignoLink;
-                    //}
-                    //else
-                    //    obj.Page1 = new tbl_ie_page1();
-
-                    //if (dataPOC != null && string.IsNullOrEmpty(obj.Page1.plan))
-                    //    obj.Page1.plan = dataPOC.strPoc;
-
-
-                    //var page2Data = _ieService.GetOnePage2(id);
-
-                    //if (page2Data != null)
-                    //{
-                    //    obj.Page2 = page2Data;
-                    //}
-                    //else
-                    //    obj.Page2 = new tbl_ie_page2();
-
-                    //var NEData = _ieService.GetOneNE(id);
-
-                    //if (NEData != null)
-                    //{
-                    //    obj.NE = NEData;
-                    //}
-                    //else
-                    //{
-                    //    obj.NE = new tbl_ie_ne();
-                    //}
-
-                    //obj.NE.neurological_exam = string.IsNullOrEmpty(obj.NE.neurological_exam) ? _defaultdata.ne : obj.NE.neurological_exam;
-
-                    //var page3Data = _ieService.GetOnePage3(id);
-
-                    //if (page3Data != null)
-                    //{
-                    //    obj.Page3 = page3Data;
-                    //}
-                    //else
-                    //    obj.Page3 = new tbl_ie_page3();
-
-
-
-
-                    //obj.Page3.care = string.IsNullOrEmpty(obj.Page3.care) ? _defaultdata.care : obj.Page3.care;
-                    //obj.Page3.goal = string.IsNullOrEmpty(obj.Page3.goal) ? _defaultdata.goal : obj.Page3.goal;
-
-
-                    //var pageComment = _ieService.GetOneComment(id);
-
-                    //if (pageComment != null)
-                    //{
-                    //    obj.Comment = pageComment;
-                    //}
-                    //else
-                    //    obj.Comment = new tbl_ie_comment();
-
-                    //var pageOther = _ieService.GetOneOtherPage(id);
-
-                    //if (pageOther != null)
-                    //{
-                    //    obj.Other = pageOther;
-
-
-                    //    var tretmentdesc = string.IsNullOrEmpty(pageOther.treatment_delimit_desc) ? null : pageOther.treatment_delimit_desc.Split('^');
-
-
-                    //    var _data = _treatmentService.GetAll(" and cmp_id=" + cmpid.Value);
-
-                    //    List<tbl_treatment_master> lst = new List<tbl_treatment_master>();
-                    //    int i = 0;
-                    //    try
-                    //    {
-                    //        foreach (var item in _data)
-                    //        {
-                    //            if (!string.IsNullOrEmpty(pageOther.treatment_delimit))
-                    //            {
-                    //                if (pageOther.treatment_delimit.Contains(item.id.ToString()))
-                    //                {
-                    //                    if (tretmentdesc != null)
-                    //                    {
-                    //                        if (tretmentdesc.Length >= (i + 1))
-                    //                            item.treatment_details = tretmentdesc[i];
-                    //                    }
-                    //                    item.pre_select = true;
-                    //                    i++;
-                    //                }
-                    //                else
-                    //                    item.pre_select = false;
-                    //            }
-
-                    //            lst.Add(item);
-
-                    //        }
-                    //    }
-                    //    catch (Exception ex)
-                    //    {
-
-                    //    }
-
-                    //    obj.Other.listTreatmentMaster = lst;
-                    //}
-                    //else
-                    //{
-                    //    obj.Other = new tbl_ie_other();
-                    //    var _data = _treatmentService.GetAll(" and cmp_id=" + cmpid.Value);
-                    //    obj.Other.followup_duration = "2 weeks.";
-                    //    obj.Other.listTreatmentMaster = _data;
-                    //}
-
-
-
                     var patientData = _patientservices.GetOne(ieData.patient_id.Value);
 
                     if (patientData != null)
@@ -566,165 +428,14 @@ namespace PainTrax.Web.Controllers
                 {
                     obj.patientid = 0;
                     obj.id = 0;
-                    // obj.Page1 = new tbl_ie_page1();
-
                     obj.providerid = HttpContext.Session.GetInt32(SessionKeys.SessionSelectedProviderId);
-
-                    //obj.Page2 = new tbl_ie_page2();
-                    //obj.Page3 = new tbl_ie_page3();
-
-                    //obj.Page3.diagcervialbulge_text = "reveals ";
-                    //obj.Page3.diagthoracicbulge_text = "reveals ";
-                    //obj.Page3.diaglumberbulge_text = "reveals ";
-                    //obj.Page3.gait = HttpContext.Session.GetString(SessionKeys.SessionGAIT);
-
-                    //obj.NE = new tbl_ie_ne();
-                    //obj.Comment = new tbl_ie_comment();
-                    //obj.Other = new tbl_ie_other();
-                    //obj.Other.followup_duration = HttpContext.Session.GetString(SessionKeys.SessionFUDate);
                     obj.dos = System.DateTime.Now;
                     obj.locationid = HttpContext.Session.GetInt32(SessionKeys.SessionLocationId);
 
-                    //var _data = _treatmentService.GetAll(" and cmp_id=" + cmpid.Value);
-
-                    //if (_defaultdata != null)
-                    //{
-                    //    obj.NE.neurological_exam = _defaultdata.ne;
-                    //    //obj.Page3.goal = _defaultdata.goal;
-                    //    //obj.Page3.care = _defaultdata.care;
-                    //}
-
-                    //obj.Other.listTreatmentMaster = _data;
-
-                    //var defaultPage1 = _defaultSettingService.GetOnePage1(cmpid.Value);
-
-                    //if (defaultPage1 != null)
-                    //{
-
-
-                    //    obj.Page1.allergies = defaultPage1.allergies;
-                    //    obj.Page1.dd = defaultPage1.dd;
-                    //    obj.Page1.daignosis_desc = defaultPage1.daignosis_desc;
-                    //    obj.Page1.assessment = defaultPage1.daignosis_desc;
-                    //    obj.Page1.cc = defaultPage1.cc;
-                    //    obj.Page1.pe = defaultPage1.pe;
-                    //    obj.Page1.family_history = defaultPage1.family_history;
-                    //    obj.Page1.history = defaultPage1.history;
-                    //    obj.Page1.medication = defaultPage1.medication;
-                    //    obj.Page1.note = defaultPage1.note;
-
-                    //    obj.Page1.occupation = defaultPage1.occupation;
-                    //    obj.Page1.plan = defaultPage1.plan;
-                    //    obj.Page1.pmh = defaultPage1.pmh;
-                    //    obj.Page1.psh = defaultPage1.psh;
-                    //    obj.Page1.rom = defaultPage1.rom;
-                    //    obj.Page1.social_history = defaultPage1.social_history;
-                    //    obj.Page1.vital = defaultPage1.vital;
-                    //    obj.Page1.work_status = defaultPage1.work_status;
-                    //    ViewBag.Assessment = defaultPage1.assessment;
-                    //}
-
-                    //var defaultPage2 = _defaultSettingService.GetOnePage2(cmpid.Value);
-
-                    //if (defaultPage2 != null)
-                    //{
-                    //    obj.Page2.aod = defaultPage2.aod;
-                    //    obj.Page2.other = defaultPage2.other;
-                    //    obj.Page2.ros = defaultPage2.ros;
-
-                    //}
-                    //var defaultNE = _defaultSettingService.GetOneNE(cmpid.Value);
-
-                    //if (defaultNE != null)
-                    //{
-                    //    obj.NE.neurological_exam = defaultNE.neurological_exam;
-                    //    obj.NE.sensory = defaultNE.sensory;
-                    //    obj.NE.manual_muscle_strength_testing = defaultNE.manual_muscle_strength_testing;
-                    //    obj.NE.other_content = defaultNE.other_content;
-                    //}
 
                 }
 
                 ViewBag.showPrint = id > 0 ? true : false;
-
-                //for documents
-                //{
-
-                //    HttpContext.Session.SetInt32(SessionKeys.SessionPatientId, patientId);
-
-                //    var FolderPath = Path.Combine(Directory.GetCurrentDirectory(), "PatientDocuments");
-                //    bool folderExists = Directory.Exists(FolderPath);
-                //    if (!folderExists)
-                //        Directory.CreateDirectory(FolderPath);
-
-                //    string[] dirs = Directory.GetDirectories(FolderPath, "*", SearchOption.TopDirectoryOnly);
-
-                //    List<TreeViewNode> nodes = new List<TreeViewNode>();
-
-                //    int i = 0;
-                //    foreach (var item in dirs)
-                //    {
-                //        i++;
-                //        string FolderName = System.IO.Path.GetFileName(item);
-                //        var FolderPathFile = Path.Combine(Directory.GetCurrentDirectory(), "PatientDocuments", FolderName.ToString(), patientId.ToString());
-                //        int j = 0;
-
-                //        bool folderExistsNew = Directory.Exists(FolderPathFile);
-                //        if (!folderExistsNew)
-                //            Directory.CreateDirectory(FolderPathFile);
-
-                //        foreach (var item1 in Directory.GetFiles(FolderPathFile))
-                //        {
-                //            j++;
-                //            nodes.Add(new TreeViewNode { id = j.ToString() + "-" + i.ToString() + "~" + FolderName.ToString() + "$" + System.IO.Path.GetFileName(item1), parent = i.ToString(), text = System.IO.Path.GetFileName(item1) });
-                //        }
-
-                //        nodes.Add(new TreeViewNode { id = i.ToString(), parent = "#", text = FolderName.ToString() + "(" + j + ")" });
-                //    }
-
-                //    obj.doc_json = JsonConvert.SerializeObject(nodes, Formatting.Indented);
-
-                //}
-                if (obj.Page3 != null)
-                {
-
-
-                    //var _page3Setting = _settingservices.GetOne(cmpid.Value);
-
-                    //obj.Page3.diagcervialbulge_study = (obj.Page3.diagcervialbulge_study == null) ? "1" : obj.Page3.diagcervialbulge_study;
-                    //obj.Page3.diagcervialbulge_comma = (obj.Page3.diagcervialbulge_comma == null) ? _page3Setting.diagcervialbulge_comma : obj.Page3.diagcervialbulge_comma;
-                    //obj.Page3.diagthoracicbulge_study = (obj.Page3.diagthoracicbulge_study == null) ? "1" : obj.Page3.diagthoracicbulge_study;
-                    //obj.Page3.diagthoracicbulge_comma = (obj.Page3.diagthoracicbulge_comma == null) ? _page3Setting.diagthoracicbulge_comma : obj.Page3.diagthoracicbulge_comma;
-                    //obj.Page3.diaglumberbulge_study = (obj.Page3.diaglumberbulge_study == null) ? "1" : obj.Page3.diaglumberbulge_study;
-                    //obj.Page3.diaglumberbulge_comma = (obj.Page3.diaglumberbulge_comma == null) ? _page3Setting.diaglumberbulge_comma : obj.Page3.diaglumberbulge_comma;
-                    //obj.Page3.diagleftshoulder_study = (obj.Page3.diagleftshoulder_study == null) ? "1" : obj.Page3.diagleftshoulder_study;
-                    //obj.Page3.diagleftshoulder_comma = (obj.Page3.diagleftshoulder_comma == null) ? _page3Setting.diagleftshoulder_comma : obj.Page3.diagleftshoulder_comma;
-                    //obj.Page3.diagrightshoulder_study = (obj.Page3.diagrightshoulder_study == null) ? "1" : obj.Page3.diagrightshoulder_study;
-                    //obj.Page3.diagrightshoulder_comma = (obj.Page3.diagrightshoulder_comma == null) ? _page3Setting.diagrightshoulder_comma : obj.Page3.diagrightshoulder_comma;
-                    //obj.Page3.diagleftknee_study = (obj.Page3.diagleftknee_study == null) ? "1" : obj.Page3.diagleftknee_study;
-                    //obj.Page3.diagleftknee_comma = (obj.Page3.diagleftknee_comma == null) ? _page3Setting.diagleftknee_comma : obj.Page3.diagleftknee_comma;
-                    //obj.Page3.diagrightknee_study = (obj.Page3.diagrightknee_study == null) ? "1" : obj.Page3.diagrightknee_study;
-                    //obj.Page3.diagrightknee_comma = (obj.Page3.diagrightknee_comma == null) ? _page3Setting.diagrightknee_comma : obj.Page3.diagrightknee_comma;
-                    //obj.Page3.diaglumberbulge_study = (obj.Page3.diaglumberbulge_study == null) ? "1" : obj.Page3.diaglumberbulge_study;
-                    //obj.Page3.diaglumberbulge_comma = (obj.Page3.diaglumberbulge_comma == null) ? _page3Setting.diaglumberbulge_comma : obj.Page3.diaglumberbulge_comma;
-
-                    //obj.Page3.other1_study = (obj.Page3.other1_study == null) ? "0" : obj.Page3.other1_study;
-                    //obj.Page3.other1_comma = (obj.Page3.other1_comma == null) ? _page3Setting.other1_comma : obj.Page3.other1_comma;
-                    //obj.Page3.other2_study = (obj.Page3.other2_study == null) ? "0" : obj.Page3.other2_study;
-                    //obj.Page3.other2_comma = (obj.Page3.other2_comma == null) ? _page3Setting.other2_comma : obj.Page3.other2_comma;
-                    //obj.Page3.other3_study = (obj.Page3.other3_study == null) ? "0" : obj.Page3.other3_study;
-                    //obj.Page3.other3_comma = (obj.Page3.other3_comma == null) ? _page3Setting.other3_comma : obj.Page3.other3_comma;
-                    //obj.Page3.other4_study = (obj.Page3.other4_study == null) ? "0" : obj.Page3.other4_study;
-                    //obj.Page3.other4_comma = (obj.Page3.other4_comma == null) ? _page3Setting.other4_comma : obj.Page3.other4_comma;
-                    //obj.Page3.other5_study = (obj.Page3.other5_study == null) ? "0" : obj.Page3.other5_study;
-                    //obj.Page3.other5_comma = (obj.Page3.other5_comma == null) ? _page3Setting.other5_comma : obj.Page3.other5_comma;
-                    //obj.Page3.other6_study = (obj.Page3.other6_study == null) ? "0" : obj.Page3.other6_study;
-                    //obj.Page3.other6_comma = (obj.Page3.other6_comma == null) ? _page3Setting.other6_comma : obj.Page3.other6_comma;
-                    //obj.Page3.other7_study = (obj.Page3.other7_study == null) ? "0" : obj.Page3.other7_study;
-                    //obj.Page3.other7_comma = (obj.Page3.other7_comma == null) ? _page3Setting.other7_comma : obj.Page3.other7_comma;
-
-                    //obj.Page3.gait = string.IsNullOrEmpty(obj.Page3.gait) ? _page3Setting.gait_default : obj.Page3.gait;
-                }
 
             }
             catch (Exception ex)
@@ -1035,8 +746,9 @@ namespace PainTrax.Web.Controllers
             try
             {
                 var data = model;
-                int patientId = 0, priminsId = 0, secinsId = 0, attornyId = 0, adjusterId = 0, empId = 0;
+                int patientId = 0, attornyId = 0, adjusterId = 0, empId = 0;
 
+                int? priminsId, secinsId;
                 int? cmpid = HttpContext.Session.GetInt32(SessionKeys.SessionCmpId);
                 int? userid = HttpContext.Session.GetInt32(SessionKeys.SessionCmpUserId);
                 int age = calculateAge(model.dob.Value, model.dos);
@@ -1085,67 +797,9 @@ namespace PainTrax.Web.Controllers
                 List<tbl_inscos> insdata = new List<tbl_inscos>();
                 tbl_inscos objInscos = new tbl_inscos();
 
-                if (!string.IsNullOrEmpty(model.prime_cmpname))
-                {
-                    query = " and cmpname='" + model.prime_cmpname + "' and cmp_id=" + cmpid + "";
+                priminsId = string.IsNullOrEmpty(model.prime_cmpname) ? null : Convert.ToInt32(model.prime_cmpname);
+                secinsId = string.IsNullOrEmpty(model.sec_cmpname) ? null : Convert.ToInt32(model.sec_cmpname);
 
-                    insdata = _inscosservices.GetAll(query);
-
-                    //save primary insurance
-
-                    objInscos = new tbl_inscos()
-                    {
-                        address1 = model.prime_address,
-                        cmpname = model.prime_cmpname,
-                        telephone = model.prime_phone,
-                        cmp_id = cmpid,
-                        createdby = userid
-
-                    };
-
-                    if (insdata.Count > 0)
-                    {
-                        objInscos.id = insdata[0].id.Value;
-                        _inscosservices.Update(objInscos);
-                        priminsId = insdata[0].id.Value;
-                    }
-                    else
-                    {
-                        priminsId = _inscosservices.Insert(objInscos);
-                    }
-
-                }
-
-                if (!string.IsNullOrEmpty(model.sec_cmpname))
-                {
-
-                    query = " and cmpname='" + model.sec_cmpname + "' and cmp_id=" + cmpid + "";
-
-                    insdata = _inscosservices.GetAll(query);
-
-                    //save secondary insurance
-
-                    objInscos = new tbl_inscos()
-                    {
-                        address1 = model.sec_address,
-                        cmpname = model.sec_cmpname,
-                        telephone = model.sec_phone,
-                        cmp_id = cmpid,
-                        createdby = userid
-
-                    };
-
-                    if (insdata.Count > 0)
-                    {
-                        objInscos.id = insdata[0].id.Value;
-                        _inscosservices.Update(objInscos);
-                        secinsId = insdata[0].id.Value;
-                    }
-                    else
-                    {
-                        secinsId = _inscosservices.Insert(objInscos);
-                    }
-                }
 
                 if (!string.IsNullOrEmpty(model.attory_name))
                 {
@@ -1165,8 +819,6 @@ namespace PainTrax.Web.Controllers
                         cmp_id = cmpid,
                         CreatedBy = userid,
                         Paralegal = model.paralegal
-
-
                     };
 
                     if (attrydata.Count > 0)

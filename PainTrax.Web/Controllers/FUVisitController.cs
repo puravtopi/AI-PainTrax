@@ -156,9 +156,10 @@ namespace PainTrax.Web.Controllers
 
                         if (primaryCmp != null)
                         {
-                            obj.prime_cmpname = primaryCmp.cmpname;
-                            obj.prime_address = primaryCmp.address1;
-                            obj.prime_phone = primaryCmp.telephone;
+                            obj.prime_cmpname = primaryCmp.id.ToString();
+                            obj.prime_address = string.IsNullOrEmpty(ieData.prime_address) ? primaryCmp.address1 : ieData.prime_address;
+                            obj.prime_phone = string.IsNullOrEmpty(ieData.prime_phone) ? primaryCmp.telephone : ieData.prime_phone;
+
                         }
                     }
 
@@ -168,9 +169,9 @@ namespace PainTrax.Web.Controllers
 
                         if (secondaryCmp != null)
                         {
-                            obj.sec_cmpname = secondaryCmp.cmpname;
-                            obj.sec_address = secondaryCmp.address1;
-                            obj.sec_phone = secondaryCmp.telephone;
+                            obj.sec_cmpname = secondaryCmp.id.ToString();
+                            obj.sec_address = string.IsNullOrEmpty(ieData.sec_address) ? secondaryCmp.address1 : ieData.sec_address;
+                            obj.sec_phone = string.IsNullOrEmpty(ieData.sec_phone) ? secondaryCmp.telephone : ieData.sec_phone;
                         }
                     }
 
@@ -466,9 +467,10 @@ namespace PainTrax.Web.Controllers
 
                         if (primaryCmp != null)
                         {
-                            obj.prime_cmpname = primaryCmp.cmpname;
-                            obj.prime_address = primaryCmp.address1;
-                            obj.prime_phone = primaryCmp.telephone;
+                            obj.prime_cmpname = primaryCmp.id.ToString();
+                            obj.prime_address = string.IsNullOrEmpty(ieData.prime_address) ? primaryCmp.address1 : ieData.prime_address;
+                            obj.prime_phone = string.IsNullOrEmpty(ieData.prime_phone) ? primaryCmp.telephone : ieData.prime_phone;
+
                         }
                     }
 
@@ -478,9 +480,9 @@ namespace PainTrax.Web.Controllers
 
                         if (secondaryCmp != null)
                         {
-                            obj.sec_cmpname = secondaryCmp.cmpname;
-                            obj.sec_address = secondaryCmp.address1;
-                            obj.sec_phone = secondaryCmp.telephone;
+                            obj.sec_cmpname = secondaryCmp.id.ToString();
+                            obj.sec_address = string.IsNullOrEmpty(ieData.sec_address) ? secondaryCmp.address1 : ieData.sec_address;
+                            obj.sec_phone = string.IsNullOrEmpty(ieData.sec_phone) ? secondaryCmp.telephone : ieData.sec_phone;
                         }
                     }
 
@@ -769,8 +771,8 @@ namespace PainTrax.Web.Controllers
 
                 if (!_isExist)
                 {
-                    int patientId = 0, priminsId = 0, secinsId = 0, attornyId = 0, adjusterId = 0, empId = 0;
-
+                    int patientId = 0, attornyId = 0, adjusterId = 0, empId = 0;
+                    int? priminsId , secinsId;
                     int? cmpid = HttpContext.Session.GetInt32(SessionKeys.SessionCmpId);
                     int? userid = HttpContext.Session.GetInt32(SessionKeys.SessionCmpUserId);
                     int age = calculateAge(model.dob.Value, model.dov);
@@ -813,67 +815,8 @@ namespace PainTrax.Web.Controllers
                     List<tbl_inscos> insdata = new List<tbl_inscos>();
                     tbl_inscos objInscos = new tbl_inscos();
 
-                    if (!string.IsNullOrEmpty(model.prime_cmpname))
-                    {
-                        query = " and cmpname='" + model.prime_cmpname + "' and cmp_id=" + cmpid + "";
-
-                        insdata = _inscosservices.GetAll(query);
-
-                        //save primary insurance
-
-                        objInscos = new tbl_inscos()
-                        {
-                            address1 = model.prime_address,
-                            cmpname = model.prime_cmpname,
-                            telephone = model.prime_phone,
-                            cmp_id = cmpid,
-                            createdby = userid
-
-                        };
-
-                        if (insdata.Count > 0)
-                        {
-                            objInscos.id = insdata[0].id.Value;
-                            _inscosservices.Update(objInscos);
-                            priminsId = insdata[0].id.Value;
-                        }
-                        else
-                        {
-                            priminsId = _inscosservices.Insert(objInscos);
-                        }
-
-                    }
-
-                    if (!string.IsNullOrEmpty(model.sec_cmpname))
-                    {
-
-                        query = " and cmpname='" + model.sec_cmpname + "' and cmp_id=" + cmpid + "";
-
-                        insdata = _inscosservices.GetAll(query);
-
-                        //save secondary insurance
-
-                        objInscos = new tbl_inscos()
-                        {
-                            address1 = model.sec_address,
-                            cmpname = model.sec_cmpname,
-                            telephone = model.sec_phone,
-                            cmp_id = cmpid,
-                            createdby = userid
-
-                        };
-
-                        if (insdata.Count > 0)
-                        {
-                            objInscos.id = insdata[0].id.Value;
-                            _inscosservices.Update(objInscos);
-                            secinsId = insdata[0].id.Value;
-                        }
-                        else
-                        {
-                            secinsId = _inscosservices.Insert(objInscos);
-                        }
-                    }
+                    priminsId = string.IsNullOrEmpty(model.prime_cmpname) ? null : Convert.ToInt32(model.prime_cmpname);
+                    secinsId = string.IsNullOrEmpty(model.sec_cmpname) ? null : Convert.ToInt32(model.sec_cmpname);
 
                     if (!string.IsNullOrEmpty(model.attory_name))
                     {
@@ -991,7 +934,11 @@ namespace PainTrax.Web.Controllers
                         secondary_wcb_group = model.sec_WCB_group,
                         compensation = model.compensation,
                         alert_note = model.alert_note,
-                        referring_physician = model.referring_physician
+                        referring_physician = model.referring_physician,
+                        prime_address = model.prime_address,
+                        prime_phone = model.prime_phone,
+                        sec_address = model.sec_address,
+                        sec_phone = model.sec_phone
 
                     };
                     int ie = 0;

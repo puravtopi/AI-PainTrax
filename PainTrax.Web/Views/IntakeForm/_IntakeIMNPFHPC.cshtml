@@ -2945,8 +2945,9 @@
             formData["TreatmentDelimitDesc"] = $("#TreatmentDelimitDesc").val();
             formData["TreatmentDelimitDesc"] = $("#TreatmentDelimitDesc").val();
             formData["AccidentDescriptionAudio"] = $("#AccidentDescriptionAudio").val();
+           
 
-            debugger
+            
             var prov_id=$("#providerid").val();
             if(prov_id=="0")
                 prov_id= $("#ProviderId").val();
@@ -2980,6 +2981,7 @@
                                 '?id=' + response.id +
                                 '&locid=' + locId+
                                 '&providerId=' + provId +
+                                '&ie_id=' + response.ieid+
                                 '&patientId=' + response.patientid;
 
                         }
@@ -3228,6 +3230,7 @@
 
                $("#hdId").val('@ViewBag.Id');
                $("#PatientId").val('@ViewBag.PatientId');
+               $("#PatientIEId").val('@ViewBag.IEId');
 
 
                 setTimeout(function () {
