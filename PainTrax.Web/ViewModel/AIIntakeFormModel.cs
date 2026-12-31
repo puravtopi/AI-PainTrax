@@ -94,6 +94,9 @@
         public string RShReachBack { get; set; }
         public string RShSleepIssue { get; set; }
         public List<string> RShPalp { get; set; }
+        // Palpable taut bands / trigger points
+        public string? rshpalpabletaut { get; set; } // "left", "right", "bilateral"
+        public List<string> rshpalpableOptions { get; set; } = new();
         public string RShProm { get; set; }
         public List<string> RShType { get; set; }
         public string Records { get; set; }
@@ -106,7 +109,8 @@
         public string PMHOther { get; set; }
         public string PTRelief { get; set; }
         public List<string> RShNeuro { get; set; }
-        public List<string> RShTests { get; set; }
+        public List<string> RShTests { get; set; } = new();
+        public List<string> LshTests { get; set; } = new();
         public string StandMin { get; set; }
         public string ChiroFreq { get; set; }
         public string IsWorking { get; set; }
@@ -145,7 +149,23 @@
         public string RHipImproveOther { get; set; }
         public string LHipImproveOther { get; set; }
         public string RElbowImproveOther { get; set; }
+        // Input: name="RElbTenderness" (optional ROM modifier before Mildly/Moderately/Severely)
+        public string? RElbTenderness { get; set; }
+
+        // Radio: name="RElbTendernessOptions" ("Mildly", "Moderately", "Severely")
+        public string? RElbTendernessOptions { get; set; }
+
+        // Checkboxes: name="RElbTests" ("Tinel")
+        public List<string> RElbTests { get; set; } = new();
         public string LElbowImproveOther { get; set; }
+        // Input: name="LElbTenderness" (optional ROM modifier before Mildly/Moderately/Severely)
+        public string? LElbTenderness { get; set; }
+
+        // Radio: name="LElbTendernessOptions" ("Mildly", "Moderately", "Severely")
+        public string? LElbTendernessOptions { get; set; }
+
+        // Checkboxes: name="LElbTests" ("Tinel")
+        public List<string> LElbTests { get; set; } = new();
         public string RShExternal { get; set; }
         public string RKnReachOverhead { get; set; }
         public string RKnReachBack { get; set; }
@@ -237,13 +257,24 @@
         public List<string> NeckAssociated { get; set; }
         public List<string> NeckWorsens { get; set; }
         public List<string> NeckImproves { get; set; }
-
+        // Trigger points / palpable taut bands
+        public string? MBpalpabletaut { get; set; }            // "left", "right", "bilateral"
+        public List<string> MBTendernessOptions { get; set; } = new();
+        // Optional: add a matching input in HTML if referral is dynamic
+        public string? MbReferral { get; set; }
+        // Tenderness
+        public string? MbTenderness { get; set; }              // e.g., "T1-T12"
+        public string? MBTendernessPosition { get; set; }
+        // ROM
+        public string? MROM { get; set; }                      // Optional custom ROM text
+        public string? midTendernessOptions { get; set; }
         public string MbPain { get; set; }
         public string MidbackSection { get; set; }
         public string mdbackSustainedPain { get; set; }
         public string MidbackRadiatesTo { get; set; }
         public List<string> MbSymptoms { get; set; } = new List<string>();
         public List<string> MbWorsens { get; set; } = new List<string>();
+        public string MbWorse { get; set; }
         public List<string> MbImproves { get; set; } = new List<string>();
         public string MbImprovesOther { get; set; }
 
@@ -254,6 +285,15 @@
 
         public string LowBackPain { get; set; }
         public List<string> lbackPain { get; set; }
+        public List<string> LowbackTests { get; set; } = new();
+        public string? LBSLRTest { get; set; }
+        public string? LBSacralTest { get; set; }
+        public string? LBBraggardTest { get; set; }
+        public string? LBKernigTest { get; set; }
+        public string? LBBrudzinskiTest { get; set; }
+        public string? LBSacroiliacTest { get; set; }
+        public string? LBOberTest { get; set; }
+        
         //public string lbackDiffsleeping { get; set; }
         //public string lbackDifflifting { get; set; }
         //public string lbackDiffbending { get; set; }
@@ -288,6 +328,7 @@
 
         // Aggravating and Relieving factors
         public List<string> LBWorsens { get; set; } = new List<string>();
+        public string? LBWorse { get; set; }
         public List<string> LBImproves { get; set; } = new List<string>();
         public string LBImprovesOther { get; set; }
 
@@ -296,6 +337,9 @@
         public List<string> LShWorsens { get; set; } = new List<string>();
         public List<string> LSHImproves { get; set; } = new List<string>();
         public string LSHImprovesOther { get; set; }
+        // Palpable taut bands / trigger points
+        public string? lshpalpabletaut { get; set; } // "left", "right", "bilateral"
+        public List<string> lshpalpableOptions { get; set; } = new();
 
         public string RShPain { get; set; }
         public List<string> RShSymptoms { get; set; } = new List<string>();
@@ -336,6 +380,8 @@
 
         public string LElPain { get; set; }
         public List<string> LElSymptoms { get; set; } = new List<string>();
+        public List<string> LElcomplains { get; set; } = new();
+        public List<string> RElcomplains { get; set; } = new();
         public List<string> LElWorsens { get; set; } = new List<string>();
         public List<string> LElImproves { get; set; } = new List<string>();
 
@@ -353,14 +399,30 @@
         public List<string> LHipImproves { get; set; } = new List<string>();
 
         //wrist
+        // Input: name="RWristTenderness" (optional qualifier, e.g., "right" or custom note)
+        public string? RWristTenderness { get; set; }
 
+        // Checkboxes: name="RWristTendernessOptions" ("ulna", "radius", "dorsum", "palmar of the wrist")
+        public List<string> RWristTendernessOptions { get; set; } = new();
+
+        // Checkboxes: name="RWristOther" (tests + "Pain upon ..." findings)
+        public List<string> RWristOther { get; set; } = new();
         public string RWristPain { get; set; }
         public List<string> RWristSymptoms { get; set; } = new List<string>();
         public List<string> RWristWorsens { get; set; } = new List<string>();
-
+        public List<string> RWristcomplains { get; set; } = new();
+        public List<string> LWristcomplains { get; set; } = new();
         public string LWristPain { get; set; }
         public List<string> LWristSymptoms { get; set; } = new List<string>();
         public List<string> LWristWorsens { get; set; } = new List<string>();
+        // Input: name="LWristTenderness" (optional qualifier, e.g., "left" or custom note)
+        public string? LWristTenderness { get; set; }
+
+        // Checkboxes: name="lWristTendernessOptions" ("ulna", "radius", "dorsum", "palmar of the wrist")
+        public List<string> lWristTendernessOptions { get; set; } = new();
+
+        // Checkboxes: name="LWristOther" (tests + "Pain upon ..." findings)
+        public List<string> LWristOther { get; set; } = new();
 
         //public string GeneralNormal { get; set; }
         public string GeneralROS { get; set; }
@@ -619,7 +681,9 @@
         public List<string> LElbowImprove { get; set; }
 
         public string RShPESwelling { get; set; }
+        public string rshTenderness { get; set; }
         public List<string> RShTenderness { get; set; }
+        public List<string> RshTendernessOptions { get; set; } = new();
         public string RShTemplate { get; set; }
         //public string RShAbduction { get; set; }
         public string RShAdduction { get; set; }
@@ -629,7 +693,9 @@
         public string RShInternalRotation { get; set; }
 
         public string LShSwelling { get; set; }
-        public List<string> LShTenderness { get; set; }
+        
+        public string lshTenderness { get; set; }
+        public List<string> LshTendernessOptions { get; set; } = new();
         public string LShTemplate { get; set; }
         public string LShAbduction { get; set; }
         public string LShAdduction { get; set; }
@@ -648,6 +714,16 @@
 
         public string RKnPESwelling { get; set; }
         public List<string> RKnTenderness { get; set; }
+        public List<string> RknTendernessOptions { get; set; } = new();
+        // Special Tests
+        public List<string> RknTests { get; set; } = new();
+
+        // Tenderness
+        public string? LknTenderness { get; set; } // Optional qualifier or custom text (defaults to "left" for Left Knee)
+        public List<string> LknTendernessOptions { get; set; } = new();
+
+        // Special Tests
+        public List<string> LknTests { get; set; } = new();
         public string RKnTemplate { get; set; }
         public string RKnFlexion { get; set; }
         public string RKnExtension { get; set; }
@@ -659,6 +735,9 @@
         public List<string> RHipSLRType { get; set; }
         public string RHipTemplate { get; set; }
         public string RHipTenderness { get; set; }
+        public List<string> RHipTendernessOptions { get; set; } = new();
+        // Special Tests
+        public List<string> RHipTests { get; set; } = new();
         public string RHipAbduction { get; set; }
         public string RHipAdduction { get; set; }
         public string RHipFlexion { get; set; }
@@ -673,6 +752,10 @@
         public List<string> LHipSLRType { get; set; }
         public string LHipTemplate { get; set; }
         public string LHipTenderness { get; set; }
+        public List<string> LHipTendernessOptions { get; set; } = new();
+
+        // Special Tests
+        public List<string> LHipTests { get; set; } = new();
         public string LHipAbduction { get; set; }
         public string LHipAdduction { get; set; }
         public string LHipFlexion { get; set; }
@@ -756,6 +839,18 @@
         public string txtNeuro { get; set; }
         public string VisitType { get; set; }
         public List<string> currentmedications { get; set; }
+        public string? cyclobenzaprine { get; set; }
+        public string? Vimovo { get; set; }
+        public string? lidocaine { get; set; }
+        public string? capsaicin { get; set; }
+        public string? Dolobid { get; set; }
+        public string? methyl { get; set; }
+        public string? PrescribedMedicationText1 { get; set; }
+        public string? orthopedistother { get; set; }
+
+        // Medical supplies
+        public List<string> Medsupplies { get; set; } = new();
+        public string? MedSuppliesOther { get; set; }
 
 
         //Left Knee and Right Knee ROM
@@ -774,6 +869,15 @@
         public string RKNExtNormal { get; set; }
 
         //left Ankle and Right Ankle ROM
+        // Input: name="RAnkTenderness"
+        public string? RAnkTenderness { get; set; }
+
+        // Radio ("Mildly", "Moderately", "Severely") + Checkboxes ("medial malleolus", "lateral malleolus", "Achilles tendon")
+        public List<string> RAnkTendernessOptions { get; set; } = new();
+        // Checkboxes: name="RAnkWorsened"
+        public List<string> RAnkWorsened { get; set; } = new();
+        // Checkboxes: name="RAnkother"
+        public List<string> RAnkother { get; set; } = new();
         public string RAnkleFlexionROM { get; set; }
         public string LAnkleFlexionROM { get; set; }
         public string RAnkleInversionROM { get; set; }
@@ -782,6 +886,17 @@
         public string LAnkleDorsiflexionROM { get; set; }
         public string RAnkleEversionROM { get; set; }
         public string LAnkleEversionROM { get; set; }
+        // Input: name="LAnkTenderness"
+        public string? LAnkTenderness { get; set; }
+
+        // Radio ("Mildly", "Moderately", "Severely") + Checkboxes ("medial malleolus", "lateral malleolus", "Achilles tendon")
+        public List<string> LAnkTendernessOptions { get; set; } = new();
+
+        // Checkboxes: name="LAnkWorsened" (also currently includes "edema" and "ecchymosis" in your HTML)
+        public List<string> LAnkWorsened { get; set; } = new();
+
+        // Optional: in case you rename the edema/ecchymosis checkboxes to name="LAnkother"
+        public List<string> LAnkother { get; set; } = new();
 
         //left shoulder and right shoulder ROM
 
@@ -854,6 +969,8 @@
         public string LBFFLeft { get; set; }
         public string LBFFRight { get; set; }
         public string LBExt { get; set; }
+        public string LBRotLeft { get; set; }    // Left Rotation (Normal: 30)
+        public string LBRotRight { get; set; }   // Right Rotation (Normal: 30)
         // Midback ROM
         public string MbFFROM { get; set; }
         public string MbFFLeft { get; set; }
@@ -990,7 +1107,12 @@
         public List<string> SE { get; set; }
 
         // Radio values: "left", "right", or "bilateral"
+        public string? NeckTenderness { get; set; }
         public string NeckTendernessPosition { get; set; }
+        public string? Neckpalpabletaut { get; set; }           // "left", "right", "bilateral"
+        public string? Neckpalpable { get; set; }
+        // Cervical Distraction Test
+        public string? NeckcervicaldistractionTest { get; set; } // "Positive", "Negative"
 
         // Checkbox values: e.g., ["C3/4", "C4/5", "C5/6", "C6/7"]
         public List<string> NeckTendernessOptions { get; set; } = new List<string>();
@@ -1006,7 +1128,11 @@
         public bool IncludeRomStatement { get; set; } = true;
 
         // Radio values: "left", "right", or "bilateral"
+        public string? LBTenderness { get; set; }
         public string LBTendernessPosition { get; set; }
+        // Trigger Points
+        public string? LBTriggerpoints { get; set; }          // "left", "right", "bilateral"
+        public string? LBTrigger { get; set; }
 
         // Checkbox values: e.g., ["L3/4", "L4/5", "L5/S1"]
         public List<string> LBTendernessOptions { get; set; } = new List<string>();

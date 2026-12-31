@@ -986,6 +986,8 @@ namespace PainTrax.Web.Controllers
                 reportHelper = new ReportHelperBHF();
             else if (clientcode == "imnpfhpc")
                 reportHelper = new ReportHelperIMNPFHPC();
+            else if (clientcode == "paintest")
+                reportHelper = new ReportHelperKDVPC();
             else
                 reportHelper = new ReportHelperBHF();
 
@@ -1068,7 +1070,7 @@ namespace PainTrax.Web.Controllers
                     string ccContent = "", peContent = "", dtrContent = "", sensoryContent = "",
                         mmstContent = "", recommadation = "", socialHistory = "";
                     var defaultPage1 = _defaultSettingService.GetOnePage1(cmpid.Value);
-                    if (clientcode == "bhfpc" || clientcode == "ipmc" || clientcode == "imnpfhpc")
+                    if (clientcode == "bhfpc" || clientcode == "ipmc" || clientcode == "imnpfhpc" || clientcode == "paintest")
                     {
                         peContent = reportHelper.GetPE(model, path);
                         dtrContent = reportHelper.GetDTR(model, path, HttpContext.Session);
@@ -1753,7 +1755,7 @@ namespace PainTrax.Web.Controllers
                     string ccContent = "", peContent = "", dtrContent = "", sensoryContent = "",
                         mmstContent = "", recommadation = "", socialHistory = "";
                     var defaultPage1 = _defaultSettingService.GetOnePage1(cmpid.Value);
-                    if (clientcode == "bhfpc" || clientcode == "ipmc" || clientcode == "imnpfhpc")
+                    if (clientcode == "bhfpc" || clientcode == "ipmc" || clientcode == "imnpfhpc" || clientcode == "paintest")
                     {
                         peContent = reportHelper.GetPE(model, path);
                         dtrContent = reportHelper.GetDTR(model, path, HttpContext.Session);
